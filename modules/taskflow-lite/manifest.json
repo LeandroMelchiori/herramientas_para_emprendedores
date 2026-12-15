@@ -1,0 +1,31 @@
+{
+  "short_name": "TaskFlow",
+  "name": "TaskFlow Lite",
+  "description": "Gestor local-first de tareas con busqueda, filtros, prioridad, fechas y persistencia offline.",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "react192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "react512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "categories": ["productivity", "utilities"],
+  "theme_color": "#0ea5e9",
+  "background_color": "#f8fafc"
+}

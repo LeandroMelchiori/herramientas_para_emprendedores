@@ -9,9 +9,9 @@
    ============================================================ */
 
 // Subí este número en cada deploy para invalidar las caches viejas.
-const VERSION   = 'v2.7.5';
-const APP_CACHE = `app-${VERSION}`;       // Núcleo: HTML + iconos + assets propios
-const RUNTIME   = `runtime-${VERSION}`;   // Externos: Google Fonts, CDNs, etc.
+const VERSION   = 'v2.7.6';
+const APP_CACHE = `economiasocial-suite-app-${VERSION}`;       // Núcleo: HTML + iconos + assets propios
+const RUNTIME   = `economiasocial-suite-runtime-${VERSION}`;   // Externos: Google Fonts, CDNs, etc.
 
 // Recursos que se descargan al instalar -> la app abre offline desde la 1ª visita.
 const PRECACHE = [
@@ -60,6 +60,12 @@ const PRECACHE = [
   '/assets/banco-solidario-santa-fe.png'
 ];
 
+const suiteModules = PRECACHE.filter(path => path.startsWith('/modules/') && path.endsWith('/'));
+function ownsSuitePath(path) {
+  return PRECACHE.includes(path) || path.startsWith('/shared/') || path.startsWith('/assets/')
+    || suiteModules.some(module => path === module.slice(0, -1) || path.startsWith(module));
+}
+
 // ── INSTALL: precachear el núcleo (tolerante a fallos individuales) ──
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -75,7 +81,10 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(
-      keys.filter((k) => k !== APP_CACHE && k !== RUNTIME).map((k) => caches.delete(k))
+      keys.filter((key) => (
+        /^economiasocial-suite-(app|runtime)-v\d+\.\d+\.\d+$/.test(key)
+        && key !== APP_CACHE && key !== RUNTIME
+      )).map((k) => caches.delete(k))
     );
     await self.clients.claim();   // Toma control de las páginas ya abiertas.
   })());
@@ -87,6 +96,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;   // Solo cacheamos GET.
 
   const url = new URL(request.url);
+
+  // Limitá el worker raíz a las rutas de la suite. Otros módulos tienen su propio shell.
+  if (url.origin === self.location.origin && !ownsSuitePath(url.pathname)) return;
 
   // 1) Navegación entre páginas (HTML) -> red primero.
   if (request.mode === 'navigate') {
