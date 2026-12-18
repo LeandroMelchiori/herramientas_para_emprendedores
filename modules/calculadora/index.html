@@ -54,8 +54,8 @@
 
 <!-- Tabs de navegación -->
 <div class="nav-tabs">
-  <button class="nav-tab active" onclick="goTo(0)"><span class="tab-num">1</span>Insumos</button>
-  <button class="nav-tab" onclick="goTo(1)"><span class="tab-num">2</span>Servicios</button>
+  <button class="nav-tab active" onclick="goTo(0)"><span class="tab-num">1</span><span data-servicio="Materiales">Insumos</span></button>
+  <button class="nav-tab" onclick="goTo(1)"><span class="tab-num">2</span><span data-servicio="Tiempo">Servicios</span></button>
   <button class="nav-tab" onclick="goTo(2)"><span class="tab-num">3</span>Precio</button>
   <button class="nav-tab" onclick="goTo(3)"><span class="tab-num">4</span>Ventas</button>
   <button class="nav-tab" onclick="goTo(4)"><span class="tab-num">5</span>Proyectos</button>
@@ -63,13 +63,26 @@
 
 <!-- ══ PÁGINA 1: INSUMOS ══ -->
 <div class="page active" id="page-0">
+  <!-- Producto o servicio: cambia textos y pasos, el cálculo es el mismo archivo compartido -->
+  <div class="tipo-venta" role="group" aria-labelledby="tipo-venta-titulo">
+    <span class="tipo-venta-titulo" id="tipo-venta-titulo">¿Qué vendés?</span>
+    <div class="tipo-venta-opciones">
+      <button type="button" class="tipo-btn" data-tipo="producto" aria-pressed="true" onclick="setTipo('producto')">
+        Un producto<small>algo que hacés o preparás</small>
+      </button>
+      <button type="button" class="tipo-btn" data-tipo="servicio" aria-pressed="false" onclick="setTipo('servicio')">
+        Un servicio<small>tu tiempo y tu oficio</small>
+      </button>
+    </div>
+  </div>
+
   <div class="nombre-prod">
-    <input type="text" id="nombre-producto" aria-label="Nombre del producto" placeholder="¿Qué producís?" oninput="actualizar()">
+    <input type="text" id="nombre-producto" aria-label="Nombre de lo que vendés" placeholder="¿Qué producís?" data-servicio-placeholder="¿Qué servicio ofrecés? Ej: corte de pelo" oninput="actualizar()">
   </div>
 
   <div class="card">
     <div class="card-title-row">
-      <div class="card-title">Materiales e insumos</div>
+      <div class="card-title" data-servicio="Materiales que usás en cada trabajo">Materiales e insumos</div>
       <button class="btn-vaciar-seccion" onclick="confirmarVaciar(vaciarInsumos, this)">Vaciar</button>
       <label class="switch" title="Activar o desactivar materiales">
         <input type="checkbox" id="toggle-insumos" checked onchange="toggleInsumos(this.checked)">
@@ -78,7 +91,7 @@
     </div>
     <div id="seccion-insumos">
       <div class="info-box materials-intro">
-        <span>Anotá cada material o ingrediente que usás para hacer <strong>una tanda</strong> de tu producto.</span>
+        <span data-servicio="Anotá lo que gastás en <strong>cada trabajo</strong>: productos, repuestos, descartables. Si no usás nada, apagá el interruptor.">Anotá cada material o ingrediente que usás para hacer <strong>una tanda</strong> de tu producto.</span>
         <button type="button" id="btn-abrir-materiales" class="btn-catalogo">Administrar materiales</button>
       </div>
       <div class="col-labels">
@@ -92,12 +105,12 @@
         <span class="valor" id="total-insumos">$0</span>
       </div>
     </div>
-    <p class="solo-servicios-aviso" id="solo-servicios-aviso" style="display:none">
+    <p class="solo-servicios-aviso" id="solo-servicios-aviso" style="display:none" data-servicio="Desactivaste los materiales: este servicio solo tiene costo de tu tiempo y otros gastos.">
       Desactivaste los materiales — este producto solo tiene costos de tiempo y servicios.
     </p>
   </div>
 
-  <div class="card">
+  <div class="card" data-solo-producto>
     <div class="card-title">¿Cuántas unidades hace esa tanda?</div>
     <div class="produccion-field">
       <label for="unidades">Unidades producidas:</label>
@@ -107,40 +120,60 @@
   </div>
 
   <div class="nav-steps">
-    <button class="btn-step next" onclick="goTo(1)">Servicios →</button>
+    <button class="btn-step next" onclick="goTo(1)"><span data-servicio="Tiempo">Servicios</span> →</button>
   </div>
 </div>
 
 <!-- ══ PÁGINA 2: SERVICIOS Y MANO DE OBRA ══ -->
 <div class="page" id="page-1">
+  <!-- Solo en servicios: el tiempo propio es el costo principal -->
+  <div class="card" data-solo-servicio hidden>
+    <div class="card-title">Tu tiempo en cada trabajo</div>
+    <div class="info-box">Tu tiempo también es un costo. Anotá cuánto te lleva cada trabajo y cuánto vale tu hora.</div>
+    <div class="tiempo-grid">
+      <div class="field-group">
+        <label for="horas-trabajo">Horas por trabajo</label>
+        <input type="number" id="horas-trabajo" min="0" step="0.25" placeholder="Ej: 1,5" oninput="actualizar()">
+      </div>
+      <div class="field-group">
+        <label for="valor-hora">Valor de tu hora</label>
+        <input type="number" id="valor-hora" min="0" placeholder="Ej: 8000" oninput="actualizar()">
+      </div>
+    </div>
+    <div class="total-row">
+      <span class="label">Tu tiempo:</span>
+      <span class="valor" id="total-tiempo">$0</span>
+    </div>
+  </div>
+
   <div class="card">
     <div class="card-title-row">
-      <div class="card-title">Servicios y mano de obra</div>
+      <div class="card-title" data-servicio="Otros gastos de cada trabajo">Servicios y mano de obra</div>
       <button class="btn-vaciar-seccion" onclick="confirmarVaciar(vaciarServicios, this)">Vaciar</button>
     </div>
-    <div class="info-box">
+    <div class="info-box" data-servicio="Luz, gas, el alquiler del lugar por hora o lo que le pagás a otra persona. Tu tiempo va arriba.">
       Incluí la luz, gas, tu tiempo (¡cobrarte a vos misma/o!), y cualquier servicio que uses.
     </div>
     <div class="col-labels">
-      <span>Servicio</span><span>Horas</span><span>$ x hora</span>
+      <span data-servicio="Gasto">Servicio</span><span>Horas</span><span>$ x hora</span>
     </div>
     <div id="lista-servicios"></div>
     <div class="limite-badge" id="limite-servicios"></div>
-    <button class="btn-agregar" id="btn-agregar-servicio" onclick="agregarServicio()">+ Agregar servicio</button>
+    <button class="btn-agregar" id="btn-agregar-servicio" onclick="agregarServicio()" data-servicio="+ Agregar gasto">+ Agregar servicio</button>
     <div class="total-row">
-      <span class="label">Total servicios:</span>
+      <span class="label" data-servicio="Total otros gastos:">Total servicios:</span>
       <span class="valor" id="total-servicios">$0</span>
     </div>
   </div>
 
   <div class="resultado-card naranja">
-    <div class="res-label">Costo por unidad</div>
+    <div class="res-label" data-servicio="Costo por trabajo">Costo por unidad</div>
     <div class="res-valor" id="costo-unitario-display">$0</div>
-    <div class="res-desc">(insumos + servicios) ÷ unidades</div>
+    <div class="res-desc" data-servicio="materiales + tu tiempo + otros gastos">(insumos + servicios) ÷ unidades</div>
   </div>
 
   <div class="nav-steps">
-    <button class="btn-step prev" onclick="goTo(0)">← Insumos</button>
+    <button class="btn-step prev" onclick="goTo(0)">← <span data-servicio="Materiales">Insumos</span></button>
     <button class="btn-step next" onclick="goTo(2)">Precio →</button>
   </div>
 </div>
@@ -203,7 +236,7 @@
             <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--naranja);" id="margen-calculado">0%</div>
           </div>
           <div style="background:var(--azul-palido);border-radius:10px;padding:12px;text-align:center;border:1px solid #b3d4f5;">
-            <div style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--azul);opacity:0.8;margin-bottom:4px;">Ganancia por unidad</div>
+            <div style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--azul);opacity:0.8;margin-bottom:4px;" data-servicio="Ganancia por trabajo">Ganancia por unidad</div>
             <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--azul);" id="ganancia-calculada">$0</div>
           </div>
         </div>
@@ -220,13 +253,13 @@
   </div>
 
   <div class="resultado-card azul">
-    <div class="res-label">Ganancia neta por unidad</div>
+    <div class="res-label" data-servicio="Ganancia neta por trabajo">Ganancia neta por unidad</div>
     <div class="res-valor" id="ganancia-unitaria-display">$0</div>
-    <div class="res-desc">lo que te queda después de cubrir costos</div>
+    <div class="res-desc" data-servicio="lo que queda después de pagar tu hora y los gastos">lo que te queda después de cubrir costos</div>
   </div>
 
   <div class="nav-steps">
-    <button class="btn-step prev" onclick="goTo(1)">← Servicios</button>
+    <button class="btn-step prev" onclick="goTo(1)">← <span data-servicio="Tiempo">Servicios</span></button>
     <button class="btn-step next" onclick="goTo(3)">Ventas →</button>
   </div>
 </div>
@@ -238,7 +271,7 @@
       <div class="card-title">¿Cuánto necesitás vender?</div>
       <button class="btn-vaciar-seccion" onclick="confirmarVaciar(vaciarVentas, this)">Vaciar</button>
     </div>
-    <div class="info-box">
+    <div class="info-box" data-servicio="Anotá cuánto gastás por mes (alquiler, monotributo, internet, etc.) y calculamos cuántos trabajos tenés que hacer para cubrir todo.">
       Anotá cuánto gastás por mes (alquiler, servicios fijos, etc.) y calculamos cuántas unidades tenés que vender para cubrir todo.
     </div>
     <div class="field-group">
@@ -250,7 +283,7 @@
       <input type="number" id="dias-laborales" value="24" min="1" max="31" oninput="actualizar()">
     </div>
     <div class="field-group">
-      <p class="meta-ingresos-label">¿Cuánto querés ganar por mes? (opcional)</p>
+      <p class="meta-ingresos-label" data-servicio="¿Cuánto querés llevarte por mes, contando lo que cobrás por tu hora? (opcional)">¿Cuánto querés ganar por mes? (opcional)</p>
       <input type="number" id="meta-ingresos" placeholder="Ej: 150000" min="0" oninput="actualizar()">
     </div>
   </div>
@@ -258,12 +291,12 @@
   <div class="equilibrio-grid">
     <div class="eq-card mensual">
       <div class="eq-num" id="ventas-mensuales">-</div>
-      <div class="eq-label">unidades</div>
+      <div class="eq-label" data-servicio="trabajos">unidades</div>
       <div class="eq-sub">por mes</div>
     </div>
     <div class="eq-card diario">
       <div class="eq-num" id="ventas-diarias">-</div>
-      <div class="eq-label">unidades</div>
+      <div class="eq-label" data-servicio="trabajos">unidades</div>
       <div class="eq-sub">por día</div>
     </div>
   </div>
@@ -271,7 +304,7 @@
   <div class="resultado-card palido" id="resultado-meta" style="display:none;">
     <div class="res-label">Para tu meta de ingresos</div>
     <div class="res-valor" id="meta-unidades" style="font-size:1.5rem;">-</div>
-    <div class="res-desc">unidades/mes (<span id="meta-unidades-dia">-</span> por día)</div>
+    <div class="res-desc"><span data-servicio="trabajos">unidades</span>/mes (<span id="meta-unidades-dia">-</span> por día)</div>
   </div>
 
   <div class="card" id="resumen-final">

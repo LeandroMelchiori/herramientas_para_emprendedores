@@ -923,3 +923,17 @@
 .proyecto-leyenda .loss { color:var(--error); }
 .proyecto-sin-precio { color:var(--gris-texto); font-size:.72rem; margin-top:8px; }
 @media (max-width:600px) { .proyecto-item{align-items:stretch;flex-direction:column}.proyecto-acciones{justify-content:flex-end}.proyecto-preview{max-width:none}.proyecto-precios strong{font-size:.94rem} }
+
+/* ── Elección producto / servicio (paso 1) ── */
+.tipo-venta { margin-bottom:16px; }
+.tipo-venta-titulo { display:block; margin-bottom:8px; font-weight:700; font-size:.95rem; color:var(--negro); }
+.tipo-venta-opciones { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tipo-btn { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:64px; padding:12px 14px; border:1.5px solid var(--borde); border-radius:14px; background:#fff; color:var(--negro); font:700 1rem 'DM Sans',sans-serif; text-align:left; cursor:pointer; transition:border-color .15s, background .15s; }
+.tipo-btn small { font-weight:500; font-size:.78rem; color:var(--gris-texto); }
+.tipo-btn:hover { border-color:var(--naranja-claro); }
+.tipo-btn[aria-pressed="true"] { border-color:var(--naranja); background:var(--naranja-palido); box-shadow:inset 0 0 0 1px var(--naranja); }
+.tipo-btn:focus-visible { outline:3px solid var(--naranja-claro); outline-offset:2px; }
+
+/* ── Tu tiempo (servicios) ── */
+.tiempo-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:380px) { .tiempo-grid { grid-template-columns:1fr; } }

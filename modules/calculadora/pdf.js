@@ -3,7 +3,8 @@
 function descargarPDF() {
   const { jsPDF } = window.jspdf;
   const c      = calcular();
-  const nombre = document.getElementById('nombre-producto').value || 'Mi producto';
+  const t      = palabrasTipo();
+  const nombre = document.getElementById('nombre-producto').value || `Mi ${t.que.toLowerCase()}`;
   const doc    = new jsPDF();
 
   /* Paleta */
@@ -109,18 +110,29 @@ function descargarPDF() {
   }
 
   /* ══════════════════════════════════════════
+     TU TIEMPO (solo servicios)
+  ══════════════════════════════════════════ */
+  if (c.tipo === 'servicio' && c.totalTiempo > 0) {
+    seccion('Tu tiempo');
+    const horas = parseFloat(document.getElementById('horas-trabajo').value) || 0;
+    const valorHora = parseFloat(document.getElementById('valor-hora').value) || 0;
+    fila('Horas por trabajo', `${horas}h × ${fmt(valorHora)}/h = ${fmt(c.totalTiempo)}`);
+    y += 2;
+  }
+
+  /* ══════════════════════════════════════════
      SERVICIOS
   ══════════════════════════════════════════ */
   const serviciosConDatos = estado.servicios.filter(s => s.nombre || s.precio > 0);
   if (serviciosConDatos.length) {
-    seccion('Servicios y mano de obra');
+    seccion(c.tipo === 'servicio' ? 'Otros gastos de cada trabajo' : 'Servicios y mano de obra');
     serviciosConDatos.forEach(srv => {
       fila(
         srv.nombre || '(sin nombre)',
         `${srv.horas}h × ${fmt(srv.precio)}/h = ${fmt(srv.horas * srv.precio)}`
       );
     });
-    filaDestacada('Total servicios', fmt(c.totalServicios)); y += 2;
+    filaDestacada(c.tipo === 'servicio' ? 'Total otros gastos' : 'Total servicios', fmt(c.totalServicios)); y += 2;
   }
 
   /* ══════════════════════════════════════════
@@ -128,8 +140,8 @@ function descargarPDF() {
   ══════════════════════════════════════════ */
   checkY(16);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...cGrisClaro);
-  doc.text(`Unidades producidas por tanda: ${c.unidades}`, 16, y); y += 7;
-  filaDestacada('Costo por unidad', fmt(c.costoUnitario));
+  if (c.tipo !== 'servicio') { doc.text(`Unidades producidas por tanda: ${c.unidades}`, 16, y); y += 7; }
+  filaDestacada(`Costo por ${t.una}`, fmt(c.costoUnitario));
   sep();
 
   /* ══════════════════════════════════════════
@@ -140,7 +152,7 @@ function descargarPDF() {
     filaDestacada('Precio de venta', fmt(c.precioVenta));
     if (estado.ivaActivo) fila('Precio con IVA (21%)', fmt(c.precioConIva), cNaranja);
     fila('Margen sobre el costo', `${Math.round(c.margenReal)}%`);
-    filaDestacada('Ganancia neta por unidad', fmt(c.gananciaNeta), cVerde);
+    filaDestacada(`Ganancia neta por ${t.una}`, fmt(c.gananciaNeta), cVerde);
     y += 4;
 
     const pctCosto    = Math.round(c.costoUnitario / c.precioVenta * 100);
@@ -153,11 +165,11 @@ function descargarPDF() {
     barra(pctCosto, cGrisBarra, 'Costo', pctGanancia, cVerde, 'Ganancia');
 
     /* Barra: composición del costo (solo si hay ambos tipos) */
-    if (c.costoUnitario > 0 && insumosConDatos.length && serviciosConDatos.length) {
+    if (c.costoUnitario > 0 && insumosConDatos.length && (serviciosConDatos.length || c.totalTiempo > 0)) {
       checkY(26);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...cGris);
       doc.text('Dentro del costo:', 14, y); y += 5;
-      barra(c.pctInsumos, cNaranja, 'Materiales', c.pctServicios, cAzul, 'Servicios');
+      barra(c.pctInsumos, cNaranja, 'Materiales', c.pctServicios, cAzul, c.tipo === 'servicio' ? 'Tiempo y gastos' : 'Servicios');
     }
     sep();
   }
@@ -171,7 +183,7 @@ function descargarPDF() {
     fila('Días de trabajo por mes', `${c.diasLaborales} días`);
     y += 2;
     mensaje(
-      `Necesitás vender ${c.ventasMensuales} unidades/mes (${c.ventasDiarias} por día)`,
+      `Necesitás vender ${c.ventasMensuales} ${t.varias}/mes (${c.ventasDiarias} por día)`,
       cAzul
     );
   }
@@ -184,7 +196,7 @@ function descargarPDF() {
     fila('Meta mensual', fmt(c.metaIngresos));
     y += 2;
     mensaje(
-      `Para esa meta: ${c.unidadesMeta} unidades/mes (${Math.ceil(c.unidadesMeta / c.diasLaborales)} por día)`,
+      `Para esa meta: ${c.unidadesMeta} ${t.varias}/mes (${Math.ceil(c.unidadesMeta / c.diasLaborales)} por día)`,
       cAzul
     );
   }

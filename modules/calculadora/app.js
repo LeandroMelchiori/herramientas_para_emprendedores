@@ -24,6 +24,7 @@ const estado = {
   modo:          'slider', // 'slider' | 'precio'
   soloServicios: false,    // emprendedores que no usan materiales
   ivaActivo:     false,    // mostrar precio con IVA incluido
+  tipo:          'producto', // 'producto' o 'servicio'; los proyectos viejos son productos
 };
 
 /* Se activa al usar el selector Costos | Ventas, que conserva el borrador */
@@ -37,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     history.replaceState(null, '', location.pathname);
   }
   if (!cargarDesdeURL()) cargarAutosave();
+  aplicarTextosTipo();
   sincronizarUIToggle();
   renderizarFilas();
   setModo(estado.modo);
@@ -87,7 +89,8 @@ function goTo(idx) {
   if (idx === 2 || idx === 3) {
     const tienePrecios =
       estado.insumos.some(i => i.precio > 0) ||
-      estado.servicios.some(s => s.precio > 0);
+      estado.servicios.some(s => s.precio > 0) ||
+      (estado.tipo === 'servicio' && parseFloat(document.getElementById('valor-hora').value) > 0);
     if (!tienePrecios) {
       mostrarToast('Todavía no ingresaste ningún costo');
     }
@@ -104,7 +107,8 @@ function hayDatosSinGuardar() {
   const nombre = document.getElementById('nombre-producto').value.trim();
   const tieneData = nombre ||
     estado.insumos.some(i => i.nombre.trim() || i.precio > 0) ||
-    estado.servicios.some(s => s.nombre.trim() || s.precio > 0);
+    estado.servicios.some(s => s.nombre.trim() || s.precio > 0) ||
+    parseFloat(document.getElementById('valor-hora').value) > 0;
   return tieneData && !proyectoGuardadoEnSesion;
 }
 
@@ -231,10 +235,45 @@ function calcular() {
   return AppCosting.calculate(datosParaCalculo());
 }
 
+/* Cambia entre producto y servicio. Los datos cargados se conservan */
+function setTipo(tipo) {
+  estado.tipo = tipo === 'servicio' ? 'servicio' : 'producto';
+  aplicarTextosTipo();
+  actualizar();
+}
+
+/* Pone los textos y pasos que corresponden a producto o servicio.
+   El texto de producto queda guardado la primera vez para poder volver. */
+function aplicarTextosTipo() {
+  const servicio = estado.tipo === 'servicio';
+  document.querySelectorAll('[data-servicio]').forEach((el) => {
+    if (el.dataset.producto === undefined) el.dataset.producto = el.innerHTML;
+    el.innerHTML = servicio ? el.dataset.servicio : el.dataset.producto;
+  });
+  document.querySelectorAll('[data-servicio-placeholder]').forEach((el) => {
+    if (el.dataset.productoPlaceholder === undefined) el.dataset.productoPlaceholder = el.placeholder;
+    el.placeholder = servicio ? el.dataset.servicioPlaceholder : el.dataset.productoPlaceholder;
+  });
+  document.querySelectorAll('[data-solo-producto]').forEach((el) => { el.hidden = servicio; });
+  document.querySelectorAll('[data-solo-servicio]').forEach((el) => { el.hidden = !servicio; });
+  document.querySelectorAll('.tipo-btn').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.tipo === estado.tipo));
+  });
+}
+
+/* Palabras que cambian en textos armados desde el código */
+function palabrasTipo() {
+  return estado.tipo === 'servicio'
+    ? { que: 'Servicio', una: 'trabajo', varias: 'trabajos', resto: 'Tiempo y otros gastos' }
+    : { que: 'Producto', una: 'unidad', varias: 'unidades', resto: 'Tiempo y servicios' };
+}
+
 /* Arma los datos del cálculo con el estado y los campos de la pantalla, sin tocar el estado */
 function datosParaCalculo() {
   const valor = (id) => document.getElementById(id)?.value;
   return {
+    tipo:            estado.tipo,
+    tiempo:          { horas: valor('horas-trabajo'), valorHora: valor('valor-hora') },
     unidades:        valor('unidades'),
     insumos:         estado.insumos,
     servicios:       estado.servicios,
@@ -253,6 +292,7 @@ function actualizar() {
 
   document.getElementById('total-insumos').textContent             = fmt(c.totalInsumos);
   document.getElementById('total-servicios').textContent           = fmt(c.totalServicios);
+  document.getElementById('total-tiempo').textContent              = fmt(c.totalTiempo);
   document.getElementById('costo-unitario-display').textContent    = fmt(c.costoUnitario);
   document.getElementById('ganancia-unitaria-display').textContent = fmt(c.gananciaNeta);
   document.getElementById('margen-pct').textContent                = `${Math.round(c.margenReal)}%`;
@@ -320,7 +360,7 @@ function actualizarProgresoTabs(c) {
   const tabs = document.querySelectorAll('.nav-tab');
   tabs[0].classList.toggle('con-datos', estado.soloServicios ||
     estado.insumos.some(i => i.nombre.trim() || i.precio > 0));
-  tabs[1].classList.toggle('con-datos',
+  tabs[1].classList.toggle('con-datos', c.totalTiempo > 0 ||
     estado.servicios.some(s => s.nombre.trim() || s.precio > 0));
   tabs[2].classList.toggle('con-datos', c.precioVenta > 0);
   tabs[3].classList.toggle('con-datos', c.gastosMensuales > 0);
@@ -348,16 +388,17 @@ function renderizarTabla(costoUnitario, margenActual) {
 }
 
 function renderizarResumen(c) {
-  const nombre = document.getElementById('nombre-producto').value || 'tu producto';
+  const t = palabrasTipo();
+  const nombre = document.getElementById('nombre-producto').value || `tu ${t.que.toLowerCase()}`;
   const lineas = [
-    `Producto: <strong>${escHtml(nombre)}</strong>`,
-    `Costo por unidad: <strong>${fmt(c.costoUnitario)}</strong>`,
+    `${t.que}: <strong>${escHtml(nombre)}</strong>`,
+    `Costo por ${t.una}: <strong>${fmt(c.costoUnitario)}</strong>`,
     `Precio de venta: <strong>${fmt(c.precioVenta)}</strong>`,
     `Margen de ganancia: <strong>${Math.round(c.margenReal)}%</strong>`,
-    `Ganancia neta por unidad: <strong>${fmt(c.gananciaNeta)}</strong>`,
+    `Ganancia neta por ${t.una}: <strong>${fmt(c.gananciaNeta)}</strong>`,
   ];
   if (c.gastosMensuales > 0 && c.ventasMensuales !== null) {
-    lineas.push(`Punto de equilibrio: <strong>${c.ventasMensuales} unidades/mes</strong> (${c.ventasDiarias} por día)`);
+    lineas.push(`Punto de equilibrio: <strong>${c.ventasMensuales} ${t.varias}/mes</strong> (${c.ventasDiarias} por día)`);
   }
   document.getElementById('resumen-contenido').innerHTML = lineas.join('<br>');
 
@@ -375,7 +416,7 @@ function renderizarResumen(c) {
       <div class="desglose-leyenda">
         <span class="desglose-dot mat"></span> Materiales: <strong>${c.pctInsumos}%</strong>
         &nbsp;&nbsp;
-        <span class="desglose-dot srv"></span> Tiempo y servicios: <strong>${c.pctServicios}%</strong>
+        <span class="desglose-dot srv"></span> ${t.resto}: <strong>${c.pctServicios}%</strong>
       </div>` : '';
     desglose.style.display = 'block';
     desglose.innerHTML = `
@@ -468,6 +509,11 @@ function leerEstadoCompleto() {
     gastosMensuales: parseFloat(document.getElementById('gastos-mensuales').value) || 0,
     diasLaborales:   parseFloat(document.getElementById('dias-laborales').value) || 24,
     metaIngresos:    parseFloat(document.getElementById('meta-ingresos').value) || 0,
+    tipo:            estado.tipo,
+    tiempo: {
+      horas:     parseFloat(document.getElementById('horas-trabajo').value) || 0,
+      valorHora: parseFloat(document.getElementById('valor-hora').value) || 0,
+    },
   };
 }
 
@@ -494,6 +540,12 @@ function aplicarEstado(datos) {
   estado.margen    = datos.margen  || 50;
   estado.modo      = datos.modo    || 'slider';
   estado.ivaActivo = datos.ivaActivo || false;
+  /* Datos que agregó la versión para servicios; los proyectos viejos no los tienen */
+  estado.tipo = datos.tipo === 'servicio' ? 'servicio' : 'producto';
+  const tiempo = datos.tiempo || {};
+  document.getElementById('horas-trabajo').value = tiempo.horas || '';
+  document.getElementById('valor-hora').value    = tiempo.valorHora || '';
+  aplicarTextosTipo();
   /* Sincronizar el toggle visual con el estado cargado */
   sincronizarUIToggle();
 }

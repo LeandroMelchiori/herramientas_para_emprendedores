@@ -108,8 +108,9 @@ function limpiarTodo() {
     modo:          'slider',
     soloServicios: false,
     ivaActivo:     false,
+    tipo:          'producto',
   });
-  ['nombre-producto', 'gastos-mensuales', 'precio-manual', 'meta-ingresos']
+  ['nombre-producto', 'gastos-mensuales', 'precio-manual', 'meta-ingresos', 'horas-trabajo', 'valor-hora']
     .forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('unidades').value      = 1;
   document.getElementById('margen-slider').value = 50;
@@ -117,6 +118,7 @@ function limpiarTodo() {
   document.getElementById('dias-laborales').value = 24;
   const ivaEl = document.getElementById('iva-toggle');
   if (ivaEl) ivaEl.checked = false;
+  aplicarTextosTipo();
   sincronizarUIToggle();
   renderizarFilas();
   setModo('slider');
@@ -154,6 +156,8 @@ function vaciarInsumos() {
 
 function vaciarServicios() {
   estado.servicios = Array.from({ length: FILAS_INICIALES }, filaServicioVacia);
+  document.getElementById('horas-trabajo').value = '';
+  document.getElementById('valor-hora').value = '';
   renderizarFilas();
   actualizar();
 }
@@ -213,7 +217,8 @@ function resumirProyecto(project) {
   const profit = c.gananciaNeta;
   const costPercent = salePrice > 0 ? Math.round(cost / salePrice * 100) : 0;
   const profitPercent = salePrice > 0 ? Math.round(profit / salePrice * 100) : 0;
-  return { cost, salePrice, profit, costPercent, profitPercent, isLoss: profit < 0 };
+  const esServicio = c.tipo === 'servicio';
+  return { cost, salePrice, profit, costPercent, profitPercent, isLoss: profit < 0, esServicio };
 }
 
 function renderProjectPreview(project) {
@@ -225,7 +230,7 @@ function renderProjectPreview(project) {
     ? `<span>Costo: <b>${summary.costPercent}%</b></span><span class="loss">Pérdida: <b>${Math.abs(summary.profitPercent)}%</b></span>`
     : `<span>Costo: <b>${costWidth}%</b></span><span>Ganancia: <b>${profitWidth}%</b></span>`;
   return `<div class="proyecto-preview">
-    <div class="proyecto-precios"><span>Precio de venta <strong>${fmt(summary.salePrice)}</strong></span><small>Costo por unidad: ${fmt(summary.cost)}</small></div>
+    <div class="proyecto-precios"><span>Precio de venta <strong>${fmt(summary.salePrice)}</strong></span><small>Costo por ${summary.esServicio ? 'trabajo' : 'unidad'}: ${fmt(summary.cost)}</small></div>
     <div class="proyecto-composicion ${summary.isLoss ? 'has-loss' : ''}" role="img" aria-label="Composicion: costo ${summary.costPercent} por ciento, ${summary.isLoss ? 'pérdida' : 'ganancia'} ${Math.abs(summary.profitPercent)} por ciento">
       <span class="proyecto-bar-costo" style="width:${costWidth}%"></span><span class="proyecto-bar-ganancia" style="width:${profitWidth}%"></span>
     </div>

@@ -30,9 +30,9 @@ function calcDesdeProyecto(p) {
 function cargarProductos() {
   const sel = document.getElementById('select-producto');
   const proyectos = AppStorage.getProjects();
-  sel.innerHTML = '<option value="">— Elegí un producto —</option>';
+  sel.innerHTML = '<option value="">— Elegí un producto o servicio —</option>';
   if (!proyectos.length) {
-    sel.innerHTML = '<option value="" disabled>No hay productos en la calculadora</option>';
+    sel.innerHTML = '<option value="" disabled>Todavía no guardaste nada en la calculadora</option>';
     return;
   }
   proyectos.forEach(p => {

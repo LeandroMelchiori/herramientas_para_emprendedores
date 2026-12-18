@@ -40,7 +40,9 @@ Muchos emprendimientos gestionan costos, precios, ventas y comunicación utiliza
 
 ### 🧮 Calculadora de costos
 
-Permite construir el costo de un producto y estimar un precio de venta sostenible.
+Permite construir el costo de un producto o de un servicio y estimar un precio de venta sostenible.
+
+- Al empezar se elige **Un producto** o **Un servicio**. En servicios no hay tandas: el costo es por trabajo, el segundo paso se llama **Tiempo** y pide cuántas horas lleva cada trabajo y cuánto vale tu hora, más otros gastos (luz, alquiler por hora, ayudantes). La meta de ingresos cuenta lo que cobrás por tu hora. Los proyectos guardados antes se abren como producto.
 
 - Catálogo central de materiales con nombre y costo unitario.
 - Fila compacta: nombre, cantidad, costo unitario y total automático (cantidad × costo unitario), sin tarjetas ni campos extra de compra.
