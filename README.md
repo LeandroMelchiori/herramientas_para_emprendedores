@@ -170,6 +170,8 @@ Vercel         ─► publicación estática y headers de caché
 
 El registro de ventas lee los proyectos creados en la calculadora y resuelve los materiales vinculados con su precio vigente. Al confirmar una venta conserva un snapshot del costo, por lo que los cambios posteriores no alteran el historial.
 
+Las dos herramientas tienen arriba un selector **Costos | Ventas** para pasar de una a otra sin volver al inicio.
+
 La calculadora, su lista de proyectos y el registro de ventas calculan el costo y el precio con el mismo archivo (`shared/costing.js`), así un producto o servicio vale lo mismo en las dos herramientas. Los gastos fijos del mes no se suman al costo de cada venta: se cubren con la ganancia, como muestra el punto de equilibrio.
 
 ---

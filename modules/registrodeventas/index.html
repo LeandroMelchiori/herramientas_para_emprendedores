@@ -32,8 +32,13 @@
 <header class="header">
   <div class="header-top">
     <a href="/" class="btn-volver">← Todas las herramientas</a>
-    <span class="header-title">Registro de ventas</span>
+    <h1 class="header-title">Registro de ventas</h1>
   </div>
+  <!-- Selector para pasar entre las herramientas de gestión sin volver al inicio -->
+  <nav class="suite-switch" aria-label="Cambiar de herramienta">
+    <a href="/modules/calculadora/">Costos</a>
+    <a href="/modules/registrodeventas/" aria-current="page">Ventas</a>
+  </nav>
   <nav class="nav-tabs">
     <button class="nav-tab active" onclick="goTo(0)">Nueva venta</button>
     <button class="nav-tab" onclick="goTo(1)">Historial</button>

@@ -86,3 +86,37 @@ textarea { touch-action: manipulation; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Selector entre las herramientas de gestión (calculadora y ventas).
+   Va sobre los encabezados de color de cada herramienta. */
+.suite-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-top: 12px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  font-family: 'DM Sans', sans-serif;
+}
+.suite-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: .88rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.suite-switch a:hover { background: rgba(255, 255, 255, .2); }
+.suite-switch a[aria-current="page"] {
+  background: #fff;
+  color: var(--suite-ink);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.suite-switch a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

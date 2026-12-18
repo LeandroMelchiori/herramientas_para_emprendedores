@@ -26,6 +26,9 @@ const estado = {
   ivaActivo:     false,    // mostrar precio con IVA incluido
 };
 
+/* Se activa al usar el selector Costos | Ventas, que conserva el borrador */
+let cambiandoDeHerramienta = false;
+
 /* ── Inicio ── */
 document.addEventListener('DOMContentLoaded', () => {
   /* ?reset en la URL limpia el autosave (útil para usuarios con datos corruptos) */
@@ -65,9 +68,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.visibilityState === 'hidden') flushAutosave();
   });
   /* Advertir al usuario si intenta recargar/cerrar con datos sin guardar como proyecto */
+  /* Al pasar a Ventas con el selector no avisamos: el borrador queda guardado y vuelve al regresar */
+  document.querySelectorAll('.suite-switch a').forEach((link) => {
+    link.addEventListener('click', () => { flushAutosave(); cambiandoDeHerramienta = true; });
+  });
   window.addEventListener('beforeunload', (e) => {
     flushAutosave();
-    if (hayDatosSinGuardar()) {
+    if (hayDatosSinGuardar() && !cambiandoDeHerramienta) {
       e.preventDefault();
       e.returnValue = '';
     }

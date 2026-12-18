@@ -460,3 +460,7 @@ body { background:linear-gradient(#F7F4F7,#FCFAFB); }
 .venta-item { overflow:hidden; border:1px solid var(--borde); border-radius:14px; background:white; }
 .resumen-periodo { border-radius:16px; }
 @media (max-width:480px) { .header{padding-inline:10px}.header-title{font-size:.95rem}.btn-volver{font-size:.72rem}.nav-tab{flex:1} }
+
+/* Selector Costos / Ventas: va entre el título y las pestañas */
+.header-title { margin: 0; }
+.header .suite-switch { margin: 0 0 12px; }
