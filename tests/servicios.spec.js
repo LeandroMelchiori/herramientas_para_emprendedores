@@ -103,4 +103,26 @@ test.describe('Calculadora para servicios', () => {
     await page.locator('.nav-tab').nth(2).click();
     await expect(page.locator('#precio-venta-display')).toContainText('33.510,64');
   });
+
+  test('calcula un paquete de sesiones y los precios por cantidad de personas', async ({ page }) => {
+    await page.getByRole('button', { name: /Un servicio/ }).click();
+    await page.getByLabel('Nombre del material 1').fill('Comida');
+    await page.locator('#lista-insumos [data-field="precio"]').first().fill('2000');
+    await page.getByLabel('Los materiales son por persona (eventos, catering)').check();
+    await page.fill('#personas', '30');
+    await expect(page.locator('#total-insumos')).toContainText('60.000');
+    await page.locator('.nav-tab').nth(1).click();
+    await page.fill('#horas-trabajo', '6');
+    await page.fill('#valor-hora', '5000');
+    await page.locator('.nav-tab').nth(2).click();
+    // 60.000 de comida + 30.000 de tiempo, con 50 % de margen
+    await expect(page.locator('#precio-venta-display')).toContainText('135.000');
+    await expect(page.locator('#tabla-personas')).toContainText('4.500,00');
+
+    await page.fill('#paquete-sesiones', '4');
+    await page.fill('#paquete-descuento', '10');
+    await expect(page.locator('#paquete-resultado')).toContainText('486.000');
+    await page.fill('#paquete-descuento', '60');
+    await expect(page.locator('#paquete-resultado')).toContainText('no cubre tus costos');
+  });
 });

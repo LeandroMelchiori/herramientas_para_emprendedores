@@ -382,6 +382,45 @@ function actualizarCapacidad(c) {
   caja.textContent = texto;
 }
 
+/* ══ EVENTOS Y PAQUETES (solo servicios) ══ */
+
+/* Materiales por persona: muestra el campo de personas y la tabla de precios para otras cantidades */
+function actualizarPorPersona(c) {
+  const activo = estado.tipo === 'servicio' && document.getElementById('por-persona').checked;
+  document.getElementById('personas-campo').hidden = !activo;
+  const nota = document.getElementById('por-persona-nota');
+  nota.hidden = !activo;
+  const personas = Math.max(1, parseInt(document.getElementById('personas').value, 10) || 1);
+  if (activo) nota.textContent = `Cargá los materiales para una persona: el total ya está multiplicado por ${personas}.`;
+  const card = document.getElementById('tabla-personas-card');
+  card.hidden = !(activo && c.tablaPersonas);
+  if (card.hidden) return;
+  document.getElementById('tabla-personas').innerHTML =
+    '<thead><tr><th>Personas</th><th>Precio total</th><th>Por persona</th></tr></thead><tbody>' +
+    c.tablaPersonas.map((fila) => `<tr${fila.actual ? ' class="fila-actual"' : ''}>
+      <td>${fila.personas}</td><td>${fmt(fila.precio)}</td><td>${fmt(fila.porPersona)}</td></tr>`).join('') + '</tbody>';
+}
+
+/* Paquete: precio total con descuento y lo que deja cada sesión */
+function actualizarPaquete(c) {
+  const caja = document.getElementById('paquete-resultado');
+  caja.className = 'capacidad-resultado';
+  const p = c.paquete;
+  if (!p) {
+    caja.textContent = 'Anotá cuántas sesiones tiene el paquete (2 o más) y el descuento que querés hacer.';
+    return;
+  }
+  let texto = `Paquete de ${p.sesiones} sesiones: ${fmt(p.total)} (${fmt(p.porSesion)} cada una). Tu cliente ahorra ${fmt(p.ahorro)}.`;
+  if (p.pierde) {
+    caja.classList.add('falta');
+    texto += ` Con este descuento perdés ${fmt(-p.gananciaSesion)} por sesión: no cubre tus costos.`;
+  } else {
+    caja.classList.add('alcanza');
+    texto += ` Te quedan ${fmt(p.gananciaSesion)} de ganancia por sesión.`;
+  }
+  caja.textContent = texto;
+}
+
 /* Palabras que cambian en textos armados desde el código */
 function palabrasTipo() {
   return estado.tipo === 'servicio'
@@ -396,6 +435,9 @@ function datosParaCalculo() {
     tipo:            estado.tipo,
     tiempo:          { horas: valor('horas-trabajo'), valorHora: valor('valor-hora') },
     traslado:        leerTraslado(),
+    porPersona:      document.getElementById('por-persona').checked,
+    personas:        valor('personas'),
+    paquete:         leerPaquete(),
     horasSemana:     estado.horasSemana,
     pctCobrable:     estado.pctCobrable,
     unidades:        valor('unidades'),
@@ -469,6 +511,8 @@ function actualizar() {
   }
 
   actualizarCapacidad(c);
+  actualizarPorPersona(c);
+  actualizarPaquete(c);
 
   /* Habilitar PDF solo cuando hay datos cargados */
   const hayDatos = estado.insumos.length > 0 || estado.servicios.length > 0;
@@ -645,6 +689,17 @@ function leerEstadoCompleto() {
       valorHora: parseFloat(document.getElementById('valor-hora').value) || 0,
     },
     traslado:        leerTraslado(),
+    porPersona:      document.getElementById('por-persona').checked,
+    personas:        Math.max(1, parseInt(document.getElementById('personas').value, 10) || 1),
+    paquete:         leerPaquete(),
+  };
+}
+
+/* Paquete de sesiones con descuento (solo servicios) */
+function leerPaquete() {
+  return {
+    sesiones:  parseInt(document.getElementById('paquete-sesiones').value, 10) || 0,
+    descuento: parseFloat(document.getElementById('paquete-descuento').value) || 0,
   };
 }
 
@@ -691,6 +746,11 @@ function aplicarEstado(datos) {
   document.getElementById('traslado-activo').checked = !!traslado.activo;
   document.getElementById('traslado-costo').value    = traslado.costo || '';
   document.getElementById('traslado-horas').value    = traslado.horas || '';
+  document.getElementById('por-persona').checked = !!datos.porPersona;
+  document.getElementById('personas').value      = datos.personas || 1;
+  const paquete = datos.paquete || {};
+  document.getElementById('paquete-sesiones').value  = paquete.sesiones || '';
+  document.getElementById('paquete-descuento').value = paquete.descuento || '';
   aplicarTextosTipo();
   /* Sincronizar el toggle visual con el estado cargado */
   sincronizarUIToggle();

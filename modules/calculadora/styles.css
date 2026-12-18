@@ -976,3 +976,8 @@
 .cobro-linea { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--gris-texto); }
 .cobro-linea select { font: inherit; font-size: 0.78rem; padding: 4px 6px; border: 1px solid var(--borde); border-radius: 6px; background: var(--blanco); color: var(--negro); }
 .row-insumo input.sin-horas { visibility: hidden; }
+
+/* Materiales por persona y tabla por cantidad de personas */
+.por-persona-box { margin-bottom: 10px; }
+.por-persona-nota { font-size: 0.78rem; color: var(--gris-texto); margin-top: 6px; }
+.tabla-margenes tr.fila-actual td { font-weight: 700; background: var(--naranja-palido); }

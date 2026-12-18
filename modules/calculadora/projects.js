@@ -118,6 +118,10 @@ function limpiarTodo() {
     'traslado-costo', 'traslado-horas']
     .forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('traslado-activo').checked = false;
+  document.getElementById('por-persona').checked = false;
+  document.getElementById('personas').value = 1;
+  document.getElementById('paquete-sesiones').value = '';
+  document.getElementById('paquete-descuento').value = '';
   document.getElementById('unidades').value      = 1;
   document.getElementById('margen-slider').value = 50;
   { const mi = document.getElementById('margen-input'); if (mi) mi.value = 50; }
@@ -178,6 +182,8 @@ function vaciarPrecio() {
   document.getElementById('margen-slider').value = 50;
   { const mi = document.getElementById('margen-input'); if (mi) mi.value = 50; }
   document.getElementById('precio-manual').value = '';
+  document.getElementById('paquete-sesiones').value = '';
+  document.getElementById('paquete-descuento').value = '';
   const ivaEl = document.getElementById('iva-toggle');
   if (ivaEl) ivaEl.checked = false;
   setModo('slider');

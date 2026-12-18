@@ -111,6 +111,14 @@
         <button type="button" id="btn-abrir-materiales" class="btn-catalogo">Administrar materiales</button>
         <a href="/modules/insumos/" class="link-insumos" data-cambia-herramienta>Ver la lista en Insumos y precios</a>
       </div>
+      <!-- Solo en servicios: en eventos los materiales se multiplican por la cantidad de personas -->
+      <div class="por-persona-box" data-solo-servicio hidden>
+        <label class="check-linea"><input type="checkbox" id="por-persona" onchange="actualizar()"> Los materiales son por persona (eventos, catering)</label>
+        <div class="field-group" id="personas-campo" hidden>
+          <label for="personas">¿Para cuántas personas es este trabajo?</label>
+          <input type="number" id="personas" min="1" step="1" value="1" oninput="actualizar()">
+        </div>
+      </div>
       <div class="col-labels">
         <span>Material</span><span>Cant.</span><span>$ c/u</span>
       </div>
@@ -121,6 +129,7 @@
         <span class="label">Total insumos:</span>
         <span class="valor" id="total-insumos">$0</span>
       </div>
+      <p class="por-persona-nota" id="por-persona-nota" hidden></p>
     </div>
     <p class="solo-servicios-aviso" id="solo-servicios-aviso" style="display:none" data-servicio="Desactivaste los materiales: este servicio solo tiene costo de tu tiempo y otros gastos.">
       Desactivaste los materiales — este producto solo tiene costos de tiempo y servicios.
@@ -282,6 +291,31 @@
         <div id="alerta-precio" style="display:none;margin-top:10px;padding:10px 12px;background:#fff3cd;border-left:3px solid #f0a500;border-radius:0 8px 8px 0;font-size:0.82rem;color:#7a5500;"></div>
       </div>
     </div>
+  </div>
+
+  <!-- Solo en servicios con materiales por persona: precio para otras cantidades con el mismo margen -->
+  <div class="card" id="tabla-personas-card" hidden>
+    <div class="card-title">Precio según la cantidad de personas</div>
+    <div class="info-box">Con el mismo margen. Tu tiempo y los otros gastos no cambian; los materiales sí.</div>
+    <div style="overflow-x:auto">
+      <table class="tabla-margenes" id="tabla-personas"></table>
+    </div>
+  </div>
+
+  <!-- Solo en servicios: varias sesiones con descuento (clases, tratamientos) -->
+  <div class="card" data-solo-servicio hidden>
+    <div class="card-title">Paquete de sesiones (opcional)</div>
+    <div class="tiempo-grid">
+      <div class="field-group">
+        <label for="paquete-sesiones">Cantidad de sesiones</label>
+        <input type="number" id="paquete-sesiones" min="0" step="1" placeholder="Ej: 4" oninput="actualizar()">
+      </div>
+      <div class="field-group">
+        <label for="paquete-descuento">Descuento (%)</label>
+        <input type="number" id="paquete-descuento" min="0" max="90" step="1" placeholder="Ej: 10" oninput="actualizar()">
+      </div>
+    </div>
+    <div id="paquete-resultado" class="capacidad-resultado" role="status">Anotá cuántas sesiones tiene el paquete y el descuento que querés hacer.</div>
   </div>
 
   <div class="card">
