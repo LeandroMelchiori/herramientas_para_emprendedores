@@ -317,6 +317,46 @@ function usarValorHora() {
   actualizar();
 }
 
+/* ══ ¿TE ALCANZAN LAS HORAS? (solo servicios) ══ */
+
+/* Guarda las horas por semana que se escriben en Ventas (las mismas que usa el asistente) */
+function cambiarHorasSemana(valor) {
+  estado.horasSemana = Math.max(0, parseFloat(valor) || 0);
+  actualizar();
+}
+
+/* Compara los trabajos que pide el punto de equilibrio o la meta con los que entran en las horas del mes */
+function actualizarCapacidad(c) {
+  const input = document.getElementById('horas-semana');
+  if (document.activeElement !== input) input.value = estado.horasSemana > 0 ? estado.horasSemana : '';
+  document.getElementById('capacidad-pct').textContent = Math.round(estado.pctCobrable);
+  const caja = document.getElementById('capacidad-resultado');
+  caja.className = 'capacidad-resultado';
+
+  if (!(estado.horasSemana > 0)) {
+    caja.textContent = 'Anotá cuántas horas trabajás por semana y te decimos cuántos trabajos te entran en el mes.';
+    return;
+  }
+  if (!(c.horasPorTrabajo > 0)) {
+    caja.textContent = 'Cargá en el paso Tiempo cuántas horas lleva cada trabajo.';
+    return;
+  }
+  const entran = c.capacidadMensual || 0;
+  let texto = `Te entran hasta ${entran} trabajos por mes, en unas ${Math.round(c.horasMes)} horas que cobrás.`;
+  if (c.trabajosNecesarios !== null && c.trabajosNecesarios > 0) {
+    const para = c.unidadesMeta !== null ? 'llegar a tu meta' : 'cubrir tus gastos fijos';
+    texto += ` Para ${para} necesitás ${c.trabajosNecesarios}.`;
+    if (c.trabajosNecesarios > entran) {
+      caja.classList.add('falta');
+      texto += ` No te alcanzan las horas: te faltan ${c.trabajosNecesarios - entran}. Podés subir el precio, bajar la meta o sumar horas.`;
+    } else {
+      caja.classList.add('alcanza');
+      texto += ' Te alcanzan.';
+    }
+  }
+  caja.textContent = texto;
+}
+
 /* Palabras que cambian en textos armados desde el código */
 function palabrasTipo() {
   return estado.tipo === 'servicio'
@@ -399,6 +439,8 @@ function actualizar() {
   } else {
     metaBox.style.display = 'none';
   }
+
+  actualizarCapacidad(c);
 
   /* Habilitar PDF solo cuando hay datos cargados */
   const hayDatos = estado.insumos.length > 0 || estado.servicios.length > 0;

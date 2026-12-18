@@ -949,3 +949,9 @@
 .vh-resultado span { font-size:.78rem; font-weight:600; color:var(--naranja); text-transform:uppercase; letter-spacing:.06em; }
 .vh-resultado strong { font-family:'DM Serif Display',serif; font-size:1.8rem; font-weight:400; color:var(--naranja); }
 .vh-resultado small { font-size:.76rem; color:var(--gris-texto); }
+
+/* ¿Te alcanzan las horas? */
+.capacidad-nota { font-size: 0.8rem; color: var(--gris-texto); margin: 4px 0 10px; }
+.capacidad-resultado { font-size: 0.88rem; line-height: 1.45; padding: 10px 12px; border-radius: 8px; background: var(--gris); }
+.capacidad-resultado.falta { background: #fff3cd; border-left: 3px solid #f0a500; color: #7a5500; }
+.capacidad-resultado.alcanza { background: #e8f5e9; border-left: 3px solid #43a047; color: #1b5e20; }

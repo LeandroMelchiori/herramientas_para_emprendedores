@@ -57,4 +57,20 @@ test.describe('Calculadora para servicios', () => {
     await expect(page.locator('#valor-hora')).toHaveValue('5858');
     await expect(page.locator('#modal-valor-hora')).toBeHidden();
   });
+
+  test('avisa cuando las horas del mes no alcanzan para la meta', async ({ page }) => {
+    await page.getByRole('button', { name: /Un servicio/ }).click();
+    await page.locator('.nav-tab').nth(1).click();
+    await page.fill('#horas-trabajo', '2');
+    await page.fill('#valor-hora', '5000');
+    await page.locator('.nav-tab').nth(3).click();
+    await page.fill('#gastos-mensuales', '100000');
+    await page.fill('#meta-ingresos', '600000');
+    await page.fill('#horas-semana', '20');
+    // 20 h × 4,33 × 65 % ≈ 56 h: entran 28 trabajos de 2 h, y la meta pide 47.
+    await expect(page.locator('#capacidad-resultado')).toContainText('Te entran hasta 28 trabajos');
+    await expect(page.locator('#capacidad-resultado')).toContainText('te faltan 19');
+    await page.fill('#horas-semana', '40');
+    await expect(page.locator('#capacidad-resultado')).toContainText('Te alcanzan');
+  });
 });

@@ -44,6 +44,7 @@ Permite construir el costo de un producto o de un servicio y estimar un precio d
 
 - Al empezar se elige **Un producto** o **Un servicio**. En servicios no hay tandas: el costo es por trabajo, el segundo paso se llama **Tiempo** y pide cuántas horas lleva cada trabajo y cuánto vale tu hora, más otros gastos (luz, alquiler por hora, ayudantes). En servicios, el punto de equilibrio y la meta cuentan lo que cobrás por tu hora como parte de lo que te queda, así tu tiempo no se descuenta dos veces. Los proyectos guardados antes se abren como producto.
 - Si no sabés cuánto vale tu hora, el botón **¿No sabés cuánto vale tu hora? Calculala** abre un asistente: cuánto querés ganar por mes, tus gastos fijos del mes, cuántas horas trabajás por semana y qué parte de ese tiempo cobrás (lo demás es compras, mensajes, traslados). Con **Usar este valor** completa el valor de tu hora, los gastos fijos y la meta. Lo que cargás queda guardado para la próxima vez.
+- En el paso Ventas, los servicios tienen **¿Te alcanzan las horas?**: con las horas que trabajás por semana calcula cuántos trabajos te entran en el mes y avisa si el punto de equilibrio o tu meta piden más de los que podés hacer.
 
 - Catálogo central de materiales con nombre y costo unitario.
 - Fila compacta: nombre, cantidad, costo unitario y total automático (cantidad × costo unitario), sin tarjetas ni campos extra de compra.

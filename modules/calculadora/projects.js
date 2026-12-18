@@ -183,6 +183,7 @@ function vaciarVentas() {
   document.getElementById('gastos-mensuales').value = '';
   document.getElementById('dias-laborales').value   = 24;
   document.getElementById('meta-ingresos').value    = '';
+  estado.horasSemana = 0;
   actualizar();
 }
 
