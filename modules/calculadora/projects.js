@@ -207,17 +207,10 @@ function cambiarPaginaProyectos(delta) {
 
 /* Resume cada proyecto con precios vigentes, incluidos los materiales vinculados. */
 function resumirProyecto(project) {
-  const data = project.datos || project;
-  const units = Math.max(Number(data.unidades) || 1, 1);
-  const materials = AppStorage.getMaterials();
-  const ingredients = (data.insumos || []).map((item) => AppMaterials.resolveIngredient(item, materials));
-  const inputs = ingredients.reduce((sum, item) => sum + (Number(item.cantidad) || 0) * (Number(item.precio) || 0), 0);
-  const services = (data.servicios || []).reduce((sum, item) => sum + (Number(item.horas) || 0) * (Number(item.precio) || 0), 0);
-  const cost = (inputs + services) / units;
-  const salePrice = data.modo === 'precio' && Number(data.precioManual) > 0
-    ? Number(data.precioManual)
-    : cost * (1 + (Number(data.margen) || 50) / 100);
-  const profit = salePrice - cost;
+  const c = AppCosting.fromProject(project, AppStorage.getMaterials());
+  const cost = c.costoTotal;
+  const salePrice = c.precioVenta;
+  const profit = c.gananciaNeta;
   const costPercent = salePrice > 0 ? Math.round(cost / salePrice * 100) : 0;
   const profitPercent = salePrice > 0 ? Math.round(profit / salePrice * 100) : 0;
   return { cost, salePrice, profit, costPercent, profitPercent, isLoss: profit < 0 };

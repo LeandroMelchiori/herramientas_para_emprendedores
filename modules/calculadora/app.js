@@ -220,43 +220,23 @@ function actualizarBadge(badgeId, btnId, count) {
 
 function calcular() {
   resolverInsumosVinculados();
-  const unidades       = Math.max(1, parseFloat(document.getElementById('unidades').value) || 1);
-  const totalInsumos   = estado.insumos.reduce((s, i) => s + i.cantidad * i.precio, 0);
-  const totalServicios = estado.servicios.reduce((s, v) => s + v.horas * v.precio, 0);
-  const costoUnitario  = (totalInsumos + totalServicios) / unidades;
+  /* El cálculo vive en shared/costing.js para que la lista de proyectos y el registro de ventas den lo mismo */
+  return AppCosting.calculate(datosParaCalculo());
+}
 
-  let precioVenta, margenReal;
-  if (estado.modo === 'slider') {
-    margenReal  = estado.margen;
-    precioVenta = costoUnitario * (1 + margenReal / 100);
-  } else {
-    precioVenta = Math.max(0, parseFloat(document.getElementById('precio-manual').value) || 0);
-    margenReal  = costoUnitario > 0 ? ((precioVenta - costoUnitario) / costoUnitario) * 100 : 0;
-  }
-
-  const precioConIva    = precioVenta * 1.21;
-  const gananciaNeta    = precioVenta - costoUnitario;
-  const gastosMensuales = parseFloat(document.getElementById('gastos-mensuales').value) || 0;
-  const diasLaborales   = Math.max(1, parseFloat(document.getElementById('dias-laborales').value) || 24);
-  const metaIngresos    = parseFloat(document.getElementById('meta-ingresos').value) || 0;
-
-  const ventasMensuales = gananciaNeta > 0 ? Math.ceil(gastosMensuales / gananciaNeta) : null;
-  const ventasDiarias   = ventasMensuales !== null ? Math.ceil(ventasMensuales / diasLaborales) : null;
-
-  /* Unidades necesarias para cubrir costos fijos + meta de ingresos */
-  const unidadesMeta = (gananciaNeta > 0 && metaIngresos > 0)
-    ? Math.ceil((gastosMensuales + metaIngresos) / gananciaNeta)
-    : null;
-
-  /* Desglose proporcional materiales vs servicios */
-  const pctInsumos   = costoUnitario > 0 ? Math.round((totalInsumos / unidades / costoUnitario) * 100) : 0;
-  const pctServicios = costoUnitario > 0 ? 100 - pctInsumos : 0;
-
+/* Arma los datos del cálculo con el estado y los campos de la pantalla, sin tocar el estado */
+function datosParaCalculo() {
+  const valor = (id) => document.getElementById(id)?.value;
   return {
-    totalInsumos, totalServicios, costoUnitario, precioVenta, precioConIva,
-    margenReal, gananciaNeta, gastosMensuales, diasLaborales,
-    ventasMensuales, ventasDiarias, metaIngresos, unidadesMeta,
-    pctInsumos, pctServicios, unidades
+    unidades:        valor('unidades'),
+    insumos:         estado.insumos,
+    servicios:       estado.servicios,
+    margen:          estado.margen,
+    modo:            estado.modo,
+    precioManual:    valor('precio-manual'),
+    gastosMensuales: valor('gastos-mensuales'),
+    diasLaborales:   valor('dias-laborales') || 24,
+    metaIngresos:    valor('meta-ingresos'),
   };
 }
 

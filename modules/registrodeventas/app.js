@@ -19,21 +19,11 @@ const esc = AppFormat.escapeHTML;
 
 /* ══ CÁLCULO DESDE PROYECTO GUARDADO ══ */
 function calcDesdeProyecto(p) {
-  // Los proyectos guardados por la calculadora tienen estructura { id, nombre, datos: {...} };
-  // los proyectos importados desde JSON de demo son planos. Normalizamos aquí.
-  const d = p.datos || p;
-  const unidades   = Math.max(d.unidades || 1, 1);
-  // El carrito toma el costo vigente y luego lo conserva como snapshot historico.
-  const materials  = AppStorage.getMaterials();
-  const insumos    = (d.insumos || []).map((item) => AppMaterials.resolveIngredient(item, materials));
-  const totalIns   = insumos.reduce((a, i) => a + (i.cantidad || 0) * (i.precio || 0), 0);
-  const totalSer   = (d.servicios || []).reduce((a, s) => a + (s.horas    || 0) * (s.precio   || 0), 0);
-  const costoFijo  = ((d.gastosMensuales || 0) / (d.diasLaborales || 24)) / unidades;
-  const costoUnit  = (totalIns + totalSer) / unidades + costoFijo;
-  const precio     = (d.modo === 'precio' && parseFloat(d.precioManual) > 0)
-                       ? parseFloat(d.precioManual)
-                       : costoUnit * (1 + (d.margen || 50) / 100);
-  return { costoUnit, precio, gananciaUnit: precio - costoUnit };
+  // Mismo cálculo que la calculadora (shared/costing.js). Los gastos fijos del mes no se suman
+  // al costo de cada venta: se cubren con la ganancia, como muestra el punto de equilibrio.
+  // El carrito toma el costo vigente y luego lo conserva como snapshot histórico.
+  const c = AppCosting.fromProject(p, AppStorage.getMaterials());
+  return { costoUnit: c.costoTotal, precio: c.precioVenta, gananciaUnit: c.gananciaNeta };
 }
 
 /* ══ CARGAR PRODUCTOS EN EL SELECTOR ══ */
