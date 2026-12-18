@@ -955,3 +955,8 @@
 .capacidad-resultado { font-size: 0.88rem; line-height: 1.45; padding: 10px 12px; border-radius: 8px; background: var(--gris); }
 .capacidad-resultado.falta { background: #fff3cd; border-left: 3px solid #f0a500; color: #7a5500; }
 .capacidad-resultado.alcanza { background: #e8f5e9; border-left: 3px solid #43a047; color: #1b5e20; }
+
+/* Ejemplos por rubro (servicios) */
+.plantilla-rubro { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+.plantilla-rubro label { font-size: 0.82rem; font-weight: 600; color: var(--gris-texto); }
+.plantilla-rubro select { padding: 10px 12px; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--blanco); font: inherit; }

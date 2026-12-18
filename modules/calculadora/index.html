@@ -25,6 +25,7 @@
 <script src="/modules/calculadora/ingredient-rows.js" defer></script>
 <script src="/modules/calculadora/app.js" defer></script>
 <script src="/modules/calculadora/projects.js" defer></script>
+<script src="/modules/calculadora/plantillas.js" defer></script>
 <script src="/modules/calculadora/pdf.js" defer></script>
 <link rel="stylesheet" href="/shared/base.css">
 <link rel="stylesheet" href="/modules/calculadora/styles.css">
@@ -74,6 +75,20 @@
         Un servicio<small>tu tiempo y tu oficio</small>
       </button>
     </div>
+  </div>
+
+  <!-- Solo en servicios: arranca con las filas típicas de un rubro, sin precios -->
+  <div class="plantilla-rubro" data-solo-servicio hidden>
+    <label for="plantilla-rubro">Empezar desde un ejemplo</label>
+    <select id="plantilla-rubro" onchange="usarPlantilla(this.value)">
+      <option value="">Elegí tu rubro (opcional)</option>
+      <option value="peluqueria">Peluquería</option>
+      <option value="manicuria">Manicuría y estética</option>
+      <option value="clases">Clases particulares</option>
+      <option value="arreglos">Arreglos y reparaciones</option>
+      <option value="diseno">Diseño y redes</option>
+      <option value="catering">Catering y eventos</option>
+    </select>
   </div>
 
   <div class="nombre-prod">

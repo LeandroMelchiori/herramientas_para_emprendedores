@@ -73,4 +73,13 @@ test.describe('Calculadora para servicios', () => {
     await page.fill('#horas-semana', '40');
     await expect(page.locator('#capacidad-resultado')).toContainText('Te alcanzan');
   });
+
+  test('un ejemplo por rubro carga filas sin precios', async ({ page }) => {
+    await page.getByRole('button', { name: /Un servicio/ }).click();
+    await page.selectOption('#plantilla-rubro', 'peluqueria');
+    await expect(page.locator('#nombre-producto')).toHaveValue('Corte y peinado');
+    await expect(page.locator('#lista-insumos input[aria-label^="Nombre"]').first()).toHaveValue('Shampoo');
+    await page.locator('.nav-tab').nth(1).click();
+    await expect(page.locator('#horas-trabajo')).toHaveValue('1');
+  });
 });
