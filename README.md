@@ -42,7 +42,8 @@ Muchos emprendimientos gestionan costos, precios, ventas y comunicación utiliza
 
 Permite construir el costo de un producto o de un servicio y estimar un precio de venta sostenible.
 
-- Al empezar se elige **Un producto** o **Un servicio**. En servicios no hay tandas: el costo es por trabajo, el segundo paso se llama **Tiempo** y pide cuántas horas lleva cada trabajo y cuánto vale tu hora, más otros gastos (luz, alquiler por hora, ayudantes). La meta de ingresos cuenta lo que cobrás por tu hora. Los proyectos guardados antes se abren como producto.
+- Al empezar se elige **Un producto** o **Un servicio**. En servicios no hay tandas: el costo es por trabajo, el segundo paso se llama **Tiempo** y pide cuántas horas lleva cada trabajo y cuánto vale tu hora, más otros gastos (luz, alquiler por hora, ayudantes). En servicios, el punto de equilibrio y la meta cuentan lo que cobrás por tu hora como parte de lo que te queda, así tu tiempo no se descuenta dos veces. Los proyectos guardados antes se abren como producto.
+- Si no sabés cuánto vale tu hora, el botón **¿No sabés cuánto vale tu hora? Calculala** abre un asistente: cuánto querés ganar por mes, tus gastos fijos del mes, cuántas horas trabajás por semana y qué parte de ese tiempo cobrás (lo demás es compras, mensajes, traslados). Con **Usar este valor** completa el valor de tu hora, los gastos fijos y la meta. Lo que cargás queda guardado para la próxima vez.
 
 - Catálogo central de materiales con nombre y costo unitario.
 - Fila compacta: nombre, cantidad, costo unitario y total automático (cantidad × costo unitario), sin tarjetas ni campos extra de compra.
@@ -175,6 +176,10 @@ El registro de ventas lee los proyectos creados en la calculadora y resuelve los
 Las dos herramientas tienen arriba un selector **Costos | Ventas** para pasar de una a otra sin volver al inicio.
 
 La calculadora, su lista de proyectos y el registro de ventas calculan el costo y el precio con el mismo archivo (`shared/costing.js`), así un producto o servicio vale lo mismo en las dos herramientas. Los gastos fijos del mes no se suman al costo de cada venta: se cubren con la ganancia, como muestra el punto de equilibrio.
+
+### Compatibilidad con los datos guardados
+
+Los cambios solo agregan campos: no se renombra ni se borra ninguna clave de `localStorage` ni ningún dato de proyectos, materiales o ventas. `tests/fixtures/datos-usuarios-v2.7.json` tiene datos guardados con la versión v2.7.5 (proyectos, insumos vinculados, cálculo a medias, ventas, un backup nuevo, uno viejo y un link compartido) y `tests/compatibilidad.spec.js` comprueba que se abren con los mismos valores y que abrir las herramientas no los modifica.
 
 ---
 

@@ -43,4 +43,18 @@ test.describe('Calculadora para servicios', () => {
     await expect(page.getByRole('button', { name: /Un producto/ })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#unidades')).toBeVisible();
   });
+
+  test('el asistente calcula cuánto vale tu hora y lo usa en el servicio', async ({ page }) => {
+    await page.getByRole('button', { name: /Un servicio/ }).click();
+    await page.locator('.nav-tab').nth(1).click();
+    await page.getByRole('button', { name: /cuánto vale tu hora/ }).click();
+    await page.fill('#vh-sueldo', '600000');
+    await page.fill('#vh-gastos', '60000');
+    await page.fill('#vh-horas', '40');
+    // 40 h por semana × 4,33 semanas × 65 % cobrable ≈ 113 h; 660.000 / 112,67 h ≈ $ 5.858 la hora.
+    await expect(page.locator('#vh-resultado')).toContainText('5.857');
+    await page.locator('#vh-usar').click();
+    await expect(page.locator('#valor-hora')).toHaveValue('5858');
+    await expect(page.locator('#modal-valor-hora')).toBeHidden();
+  });
 });

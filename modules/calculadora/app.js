@@ -25,6 +25,8 @@ const estado = {
   soloServicios: false,    // emprendedores que no usan materiales
   ivaActivo:     false,    // mostrar precio con IVA incluido
   tipo:          'producto', // 'producto' o 'servicio'; los proyectos viejos son productos
+  horasSemana:   0,          // del asistente del valor de la hora; lo usa el control de capacidad
+  pctCobrable:   65,         // parte del tiempo que se cobra (el resto: viajes, compras, redes)
 };
 
 /* Se activa al usar el selector Costos | Ventas, que conserva el borrador */
@@ -261,6 +263,60 @@ function aplicarTextosTipo() {
   });
 }
 
+/* ══ ¿CUÁNTO VALE TU HORA? ══ */
+
+/* Abre el asistente con los datos del proyecto o, si no hay, los últimos usados en este dispositivo */
+function abrirValorHora() {
+  const previos = AppStorage.readJson(AppStorage.KEYS.hourDefaults, {}) || {};
+  const numero = (id) => parseFloat(document.getElementById(id).value) || 0;
+  const elegir = (...valores) => valores.find((v) => v > 0) || '';
+  document.getElementById('vh-sueldo').value = elegir(numero('meta-ingresos'), previos.sueldo);
+  document.getElementById('vh-gastos').value = elegir(numero('gastos-mensuales'), previos.gastosFijos);
+  document.getElementById('vh-horas').value  = elegir(estado.horasSemana, previos.horasSemana);
+  document.getElementById('vh-pct').value    = estado.horasSemana > 0 ? estado.pctCobrable : (previos.pctCobrable || 65);
+  actualizarValorHora();
+  abrirModal('modal-valor-hora');
+}
+
+function leerValorHora() {
+  const numero = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+  return {
+    sueldo:      numero('vh-sueldo'),
+    gastosFijos: numero('vh-gastos'),
+    horasSemana: numero('vh-horas'),
+    pctCobrable: numero('vh-pct') || 65,
+  };
+}
+
+/* Muestra el resultado mientras se completan los datos */
+function actualizarValorHora() {
+  const datos = leerValorHora();
+  const valor = AppCosting.valorHora(datos);
+  const horasMes = AppCosting.horasCobrablesMes(datos.horasSemana, datos.pctCobrable);
+  document.getElementById('vh-pct-valor').textContent = `${datos.pctCobrable}%`;
+  document.getElementById('vh-resultado').textContent = valor > 0 ? fmt(valor) : '-';
+  document.getElementById('vh-detalle').textContent = valor > 0
+    ? `Cobrás unas ${Math.round(horasMes)} horas por mes.`
+    : 'Completá lo que querés ganar y tus horas por semana.';
+  document.getElementById('vh-usar').disabled = !(valor > 0);
+}
+
+/* Pasa el resultado al cálculo: valor de la hora, gastos fijos y meta en Ventas */
+function usarValorHora() {
+  const datos = leerValorHora();
+  const valor = AppCosting.valorHora(datos);
+  if (!(valor > 0)) return;
+  document.getElementById('valor-hora').value       = Math.round(valor);
+  document.getElementById('gastos-mensuales').value = datos.gastosFijos || '';
+  document.getElementById('meta-ingresos').value    = datos.sueldo || '';
+  estado.horasSemana = datos.horasSemana;
+  estado.pctCobrable = datos.pctCobrable;
+  AppStorage.writeJson(AppStorage.KEYS.hourDefaults, datos);
+  cerrarModal('modal-valor-hora');
+  mostrarToast(`Tu hora: ${fmt(Math.round(valor))}`);
+  actualizar();
+}
+
 /* Palabras que cambian en textos armados desde el código */
 function palabrasTipo() {
   return estado.tipo === 'servicio'
@@ -274,6 +330,8 @@ function datosParaCalculo() {
   return {
     tipo:            estado.tipo,
     tiempo:          { horas: valor('horas-trabajo'), valorHora: valor('valor-hora') },
+    horasSemana:     estado.horasSemana,
+    pctCobrable:     estado.pctCobrable,
     unidades:        valor('unidades'),
     insumos:         estado.insumos,
     servicios:       estado.servicios,
@@ -510,6 +568,8 @@ function leerEstadoCompleto() {
     diasLaborales:   parseFloat(document.getElementById('dias-laborales').value) || 24,
     metaIngresos:    parseFloat(document.getElementById('meta-ingresos').value) || 0,
     tipo:            estado.tipo,
+    horasSemana:     estado.horasSemana,
+    pctCobrable:     estado.pctCobrable,
     tiempo: {
       horas:     parseFloat(document.getElementById('horas-trabajo').value) || 0,
       valorHora: parseFloat(document.getElementById('valor-hora').value) || 0,
@@ -542,6 +602,8 @@ function aplicarEstado(datos) {
   estado.ivaActivo = datos.ivaActivo || false;
   /* Datos que agregó la versión para servicios; los proyectos viejos no los tienen */
   estado.tipo = datos.tipo === 'servicio' ? 'servicio' : 'producto';
+  estado.horasSemana = Math.max(0, Number(datos.horasSemana) || 0);
+  estado.pctCobrable = Number(datos.pctCobrable) || 65;
   const tiempo = datos.tiempo || {};
   document.getElementById('horas-trabajo').value = tiempo.horas || '';
   document.getElementById('valor-hora').value    = tiempo.valorHora || '';

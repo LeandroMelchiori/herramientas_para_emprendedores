@@ -69,9 +69,11 @@ function cargarProyecto(id) {
   proyectoActivoId         = p.id;
   proyectoActivoNombre     = p.nombre;
   proyectoGuardadoEnSesion = true;
-  aplicarEstado(p.datos);
+  /* Los proyectos de archivos viejos vienen planos, sin { datos } */
+  const datos = p.datos || { ...p, nombreProducto: p.nombreProducto || p.nombre };
+  aplicarEstado(datos);
   renderizarFilas();
-  setModo(p.datos.modo || 'slider');
+  setModo(datos.modo || 'slider');
   actualizar();
   sincronizarBarraActivo();
   goTo(0, true);
@@ -109,6 +111,8 @@ function limpiarTodo() {
     soloServicios: false,
     ivaActivo:     false,
     tipo:          'producto',
+    horasSemana:   0,
+    pctCobrable:   65,
   });
   ['nombre-producto', 'gastos-mensuales', 'precio-manual', 'meta-ingresos', 'horas-trabajo', 'valor-hora']
     .forEach(id => { document.getElementById(id).value = ''; });

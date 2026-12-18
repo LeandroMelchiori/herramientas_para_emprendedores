@@ -140,6 +140,7 @@
         <input type="number" id="valor-hora" min="0" placeholder="Ej: 8000" oninput="actualizar()">
       </div>
     </div>
+    <button type="button" class="btn-valor-hora" onclick="abrirValorHora()">¿No sabés cuánto vale tu hora? Calculala</button>
     <div class="total-row">
       <span class="label">Tu tiempo:</span>
       <span class="valor" id="total-tiempo">$0</span>
@@ -369,6 +370,40 @@
       <button class="btn-cancelar" onclick="cerrarModal('modal-guardar')">Cancelar</button>
       <button id="btn-guardar-nuevo" class="btn-guardar-secundario" style="display:none" onclick="confirmarGuardar(true)">+ Guardar copia</button>
       <button id="btn-guardar-confirm" class="btn-guardar" style="flex:1.5" onclick="confirmarGuardar()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: ¿Cuánto vale tu hora? (servicios) ══ -->
+<div class="modal-overlay" id="modal-valor-hora" role="dialog" aria-modal="true" aria-labelledby="modal-valor-hora-titulo">
+  <div class="modal">
+    <h3 id="modal-valor-hora-titulo">¿Cuánto vale tu hora?</h3>
+    <p class="vh-intro">Tu hora tiene que pagar lo que querés ganar y tus gastos fijos, repartidos en las horas que de verdad cobrás.</p>
+    <div class="field-group">
+      <label for="vh-sueldo">¿Cuánto querés ganar por mes?</label>
+      <input type="number" id="vh-sueldo" min="0" placeholder="Ej: 600000" oninput="actualizarValorHora()">
+    </div>
+    <div class="field-group">
+      <label for="vh-gastos">Gastos fijos del mes</label>
+      <input type="number" id="vh-gastos" min="0" placeholder="Alquiler, monotributo, internet…" oninput="actualizarValorHora()">
+    </div>
+    <div class="field-group">
+      <label for="vh-horas">¿Cuántas horas por semana trabajás?</label>
+      <input type="number" id="vh-horas" min="0" max="100" placeholder="Ej: 40" oninput="actualizarValorHora()">
+    </div>
+    <div class="field-group">
+      <label for="vh-pct">¿Qué parte de ese tiempo cobrás? <output id="vh-pct-valor">65%</output></label>
+      <input type="range" id="vh-pct" min="20" max="100" step="5" value="65" oninput="actualizarValorHora()">
+      <p class="vh-ayuda">El resto se va en viajes, compras, presupuestos, redes y esperas. Si no sabés, dejá 65%.</p>
+    </div>
+    <div class="vh-resultado" aria-live="polite">
+      <span>Tu hora vale</span>
+      <strong id="vh-resultado">-</strong>
+      <small id="vh-detalle"></small>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancelar" onclick="cerrarModal('modal-valor-hora')">Cancelar</button>
+      <button class="btn-guardar" id="vh-usar" style="flex:1.5" onclick="usarValorHora()" disabled>Usar este valor</button>
     </div>
   </div>
 </div>

@@ -937,3 +937,15 @@
 /* ── Tu tiempo (servicios) ── */
 .tiempo-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 @media (max-width:380px) { .tiempo-grid { grid-template-columns:1fr; } }
+
+/* ── Asistente ¿Cuánto vale tu hora? ── */
+.btn-valor-hora { display:block; width:100%; margin:4px 0 10px; padding:10px 12px; border:1.5px dashed var(--naranja-claro); border-radius:10px; background:#fff; color:var(--naranja); font:700 .85rem 'DM Sans',sans-serif; cursor:pointer; text-align:left; }
+.btn-valor-hora:hover { background:var(--naranja-palido); }
+.vh-intro { font-size:.84rem; color:var(--gris-texto); margin-bottom:12px; }
+.vh-ayuda { font-size:.76rem; color:var(--gris-texto); margin-top:4px; }
+#modal-valor-hora input[type="range"] { width:100%; accent-color:var(--naranja); }
+#modal-valor-hora output { font-weight:700; color:var(--naranja); }
+.vh-resultado { display:flex; flex-direction:column; align-items:center; gap:2px; margin:6px 0 14px; padding:12px; border-radius:12px; background:var(--naranja-palido); text-align:center; }
+.vh-resultado span { font-size:.78rem; font-weight:600; color:var(--naranja); text-transform:uppercase; letter-spacing:.06em; }
+.vh-resultado strong { font-family:'DM Serif Display',serif; font-size:1.8rem; font-weight:400; color:var(--naranja); }
+.vh-resultado small { font-size:.76rem; color:var(--gris-texto); }

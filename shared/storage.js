@@ -21,6 +21,7 @@
     savedPalettes: 'cc_saved',
     toolFavorites: 'hd_favs',
     toolFilter: 'hd_filter',
+    hourDefaults: 'calculadora_valor_hora',
   });
 
   function cloneFallback(value) {

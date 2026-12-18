@@ -116,11 +116,11 @@
       ? d.margen
       : (costoUnitario > 0 ? (gananciaNeta / costoUnitario) * 100 : 0);
 
-    const ventasMensuales = gananciaNeta > 0 ? Math.ceil(d.gastosMensuales / gananciaNeta) : null;
-    const ventasDiarias = ventasMensuales === null ? null : Math.ceil(ventasMensuales / d.diasLaborales);
-
-    /* En servicios la meta es tu sueldo: tu tiempo no se descuenta como costo porque la meta ya lo paga */
+    /* En servicios tu tiempo no se descuenta como costo: el equilibrio es no perder plata
+       y la meta es lo que querés llevarte, que ya incluye lo que cobrás por tu hora */
     const aporte = esServicio ? precioVenta - (costoTotal - p.totalTiempo / unidades) : gananciaNeta;
+    const ventasMensuales = aporte > 0 ? Math.ceil(d.gastosMensuales / aporte) : null;
+    const ventasDiarias = ventasMensuales === null ? null : Math.ceil(ventasMensuales / d.diasLaborales);
     const unidadesMeta = (aporte > 0 && d.metaIngresos > 0)
       ? Math.ceil((d.gastosMensuales + d.metaIngresos) / aporte)
       : null;
