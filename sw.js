@@ -9,7 +9,7 @@
    ============================================================ */
 
 // Subí este número en cada deploy para invalidar las caches viejas.
-const VERSION   = 'v2.8.4';
+const VERSION   = 'v2.8.5';
 const APP_CACHE = `app-${VERSION}`;       // Núcleo: HTML + iconos + assets propios
 const RUNTIME   = `runtime-${VERSION}`;   // Externos: Google Fonts, CDNs, etc.
 
@@ -36,6 +36,7 @@ const PRECACHE = [
   '/modules/calculadora/projects.js',
   '/modules/calculadora/plantillas.js',
   '/modules/calculadora/pdf.js',
+  '/modules/calculadora/presupuesto.js',
   '/modules/guiadeprompts/',
   '/modules/guiadeprompts/styles.css',
   '/modules/guiadeprompts/app.js',

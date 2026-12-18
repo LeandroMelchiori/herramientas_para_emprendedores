@@ -295,6 +295,9 @@
   }
   .btn-pdf:hover { background: #1a4f8a; }
   .btn-pdf:disabled { opacity: 0.6; cursor: default; }
+  .btn-presupuesto { margin-top: 10px; background: var(--naranja, #c05c1a); }
+  .btn-presupuesto:hover { background: #9c4a14; }
+  #presupuesto-nota { width: 100%; font: inherit; padding: 10px; border: 1.5px solid var(--borde); border-radius: 8px; resize: vertical; }
 
   /* ── Botón eliminar fila ── */
   .btn-delete {

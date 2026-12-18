@@ -517,6 +517,8 @@ function actualizar() {
   /* Habilitar PDF solo cuando hay datos cargados */
   const hayDatos = estado.insumos.length > 0 || estado.servicios.length > 0;
   document.getElementById('btn-pdf').disabled = !hayDatos;
+  const btnPres = document.getElementById('btn-presupuesto');
+  if (btnPres) btnPres.disabled = !(c.precioVenta > 0);
 
   /* Título de la pestaña del navegador */
   const nombre = document.getElementById('nombre-producto').value;

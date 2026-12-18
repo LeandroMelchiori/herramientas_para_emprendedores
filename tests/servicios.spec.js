@@ -125,4 +125,40 @@ test.describe('Calculadora para servicios', () => {
     await page.fill('#paquete-descuento', '60');
     await expect(page.locator('#paquete-resultado')).toContainText('no cubre tus costos');
   });
+
+  test('arma un presupuesto para el cliente sin mostrar los costos', async ({ page }) => {
+    // jsPDF de mentira: guarda los textos del PDF para revisarlos
+    await page.route('**/jspdf.umd.min.js', (route) => route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.__pdf = { textos: [], archivo: null };
+        window.jspdf = { jsPDF: function () {
+          const self = this; const nada = () => self;
+          ['setFillColor','rect','setTextColor','setFont','setFontSize','setDrawColor','line','addPage'].forEach((m) => { self[m] = nada; });
+          self.text = (t) => { window.__pdf.textos.push([].concat(t).join(' ')); return self; };
+          self.splitTextToSize = (t) => [t];
+          self.save = (f) => { window.__pdf.archivo = f; };
+        } };`,
+    }));
+    await page.reload();
+    await page.getByRole('button', { name: /Un servicio/ }).click();
+    await page.fill('#nombre-producto', 'Clase de guitarra');
+    await page.locator('.nav-tab').nth(1).click();
+    await page.fill('#horas-trabajo', '1');
+    await page.fill('#valor-hora', '8000');
+    await page.locator('.nav-tab').nth(3).click();
+
+    await page.getByRole('button', { name: 'Hacer un presupuesto para el cliente' }).click();
+    await page.fill('#presupuesto-cliente', 'Juan Pérez');
+    await page.fill('#presupuesto-validez', '7');
+    await page.getByRole('button', { name: /Descargar presupuesto/ }).click();
+
+    const pdf = await page.evaluate(() => window.__pdf);
+    const texto = pdf.textos.join(' | ').replace(/\s+/g, ' ');
+    expect(pdf.archivo).toBe('presupuesto-juan-perez.pdf');
+    expect(texto).toContain('Juan Pérez');
+    expect(texto).toContain('Clase de guitarra');
+    expect(texto).toContain('12.000,00');
+    expect(texto).toContain('7 días');
+    expect(texto).not.toMatch(/costo|ganancia|margen/i);
+  });
 });

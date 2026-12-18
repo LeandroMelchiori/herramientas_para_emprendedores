@@ -27,6 +27,7 @@
 <script src="/modules/calculadora/projects.js" defer></script>
 <script src="/modules/calculadora/plantillas.js" defer></script>
 <script src="/modules/calculadora/pdf.js" defer></script>
+<script src="/modules/calculadora/presupuesto.js" defer></script>
 <link rel="stylesheet" href="/shared/base.css">
 <link rel="stylesheet" href="/modules/calculadora/styles.css">
 </head>
@@ -400,6 +401,9 @@
   <button class="btn-pdf" id="btn-pdf" onclick="descargarPDF()" disabled>
     <span>⬇</span> Descargar resumen en PDF
   </button>
+  <button class="btn-pdf btn-presupuesto" id="btn-presupuesto" data-solo-servicio hidden onclick="abrirPresupuesto()" disabled>
+    <span>📄</span> Hacer un presupuesto para el cliente
+  </button>
 
   <div class="nav-steps" style="margin-top:10px;">
     <button class="btn-step prev" onclick="goTo(2)">← Precio</button>
@@ -453,6 +457,30 @@
       <button class="btn-cancelar" onclick="cerrarModal('modal-guardar')">Cancelar</button>
       <button id="btn-guardar-nuevo" class="btn-guardar-secundario" style="display:none" onclick="confirmarGuardar(true)">+ Guardar copia</button>
       <button id="btn-guardar-confirm" class="btn-guardar" style="flex:1.5" onclick="confirmarGuardar()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Presupuesto para el cliente (servicios) ══ -->
+<div class="modal-overlay" id="modal-presupuesto" role="dialog" aria-modal="true" aria-labelledby="modal-presupuesto-titulo">
+  <div class="modal">
+    <h3 id="modal-presupuesto-titulo">Presupuesto para el cliente</h3>
+    <p class="vh-intro">El presupuesto muestra solo el precio. Tus costos y tu ganancia no aparecen. Fecha: <span id="presupuesto-fecha"></span></p>
+    <div class="field-group">
+      <label for="presupuesto-cliente">Nombre del cliente (opcional)</label>
+      <input type="text" id="presupuesto-cliente" maxlength="80" placeholder="Ej: María González">
+    </div>
+    <div class="field-group">
+      <label for="presupuesto-validez">¿Por cuántos días vale el precio?</label>
+      <input type="number" id="presupuesto-validez" min="1" max="365" value="15">
+    </div>
+    <div class="field-group">
+      <label for="presupuesto-nota">Nota (opcional)</label>
+      <textarea id="presupuesto-nota" rows="3" maxlength="500" placeholder="Ej: Se paga la mitad al reservar."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancelar" onclick="cerrarModal('modal-presupuesto')">Cancelar</button>
+      <button class="btn-guardar" style="flex:1.5" onclick="descargarPresupuesto()">⬇ Descargar presupuesto</button>
     </div>
   </div>
 </div>
