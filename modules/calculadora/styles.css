@@ -963,3 +963,16 @@
 
 /* Enlace a la página de insumos, debajo del botón del catálogo */
 .link-insumos { display: inline-block; margin-top: 8px; font-size: 0.82rem; font-weight: 600; color: var(--naranja); }
+
+/* Traslado a domicilio */
+.traslado-box { margin-top: 12px; padding-top: 12px; border-top: 1.5px solid var(--borde); }
+.check-linea { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; min-height: 44px; cursor: pointer; }
+.check-linea input { width: 20px; height: 20px; accent-color: var(--naranja); }
+.traslado-nota { font-size: 0.78rem; color: var(--gris-texto); margin: 4px 0 6px; }
+
+/* Cómo se cobra cada gasto */
+.fila-servicio { flex: 1; display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.fila-servicio .row-insumo { margin-bottom: 0; }
+.cobro-linea { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--gris-texto); }
+.cobro-linea select { font: inherit; font-size: 0.78rem; padding: 4px 6px; border: 1px solid var(--borde); border-radius: 6px; background: var(--blanco); color: var(--negro); }
+.row-insumo input.sin-horas { visibility: hidden; }

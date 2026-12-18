@@ -82,4 +82,25 @@ test.describe('Calculadora para servicios', () => {
     await page.locator('.nav-tab').nth(1).click();
     await expect(page.locator('#horas-trabajo')).toHaveValue('1');
   });
+
+  test('suma el traslado y los gastos por trabajo o por comisión', async ({ page }) => {
+    await page.getByRole('button', { name: /Un servicio/ }).click();
+    await page.locator('.nav-tab').nth(1).click();
+    await page.fill('#horas-trabajo', '1');
+    await page.fill('#valor-hora', '8000');
+    await page.getByLabel('Voy a domicilio o me traslado').check();
+    await page.fill('#traslado-costo', '3000');
+    await page.fill('#traslado-horas', '1');
+    // viaje 3.000 + 1 h de viaje a 8.000
+    await expect(page.locator('#total-traslado')).toContainText('11.000');
+
+    await page.getByLabel('Cómo se cobra el servicio 1').selectOption('trabajo');
+    await page.getByLabel('Monto por trabajo del servicio 1').fill('2000');
+    await page.getByLabel('Cómo se cobra el servicio 2').selectOption('porcentaje');
+    await page.getByLabel('Porcentaje del precio del servicio 2').fill('6');
+    await expect(page.locator('#costo-unitario-display')).toContainText('21.000');
+    // 21.000 × 1,5 ÷ (1 − 0,06): la comisión se paga sobre el precio final
+    await page.locator('.nav-tab').nth(2).click();
+    await expect(page.locator('#precio-venta-display')).toContainText('33.510,64');
+  });
 });

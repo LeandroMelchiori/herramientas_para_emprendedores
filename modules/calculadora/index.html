@@ -162,6 +162,27 @@
       <span class="label">Tu tiempo:</span>
       <span class="valor" id="total-tiempo">$0</span>
     </div>
+    <!-- Traslado: para quien va a domicilio. El viaje cuenta como gasto y su tiempo al valor de la hora -->
+    <div class="traslado-box">
+      <label class="check-linea"><input type="checkbox" id="traslado-activo" onchange="actualizar()"> Voy a domicilio o me traslado</label>
+      <div id="traslado-campos" hidden>
+        <div class="tiempo-grid">
+          <div class="field-group">
+            <label for="traslado-costo">Costo del viaje (ida y vuelta)</label>
+            <input type="number" id="traslado-costo" min="0" placeholder="Ej: 3000" oninput="actualizar()">
+          </div>
+          <div class="field-group">
+            <label for="traslado-horas">Horas de viaje</label>
+            <input type="number" id="traslado-horas" min="0" step="0.25" placeholder="Ej: 1" oninput="actualizar()">
+          </div>
+        </div>
+        <p class="traslado-nota">Las horas de viaje se cuentan al valor de tu hora y también restan horas para otros trabajos.</p>
+        <div class="total-row">
+          <span class="label">Traslado:</span>
+          <span class="valor" id="total-traslado">$0</span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="card">
@@ -187,7 +208,7 @@
   <div class="resultado-card naranja">
     <div class="res-label" data-servicio="Costo por trabajo">Costo por unidad</div>
     <div class="res-valor" id="costo-unitario-display">$0</div>
-    <div class="res-desc" data-servicio="materiales + tu tiempo + otros gastos">(insumos + servicios) ÷ unidades</div>
+    <div class="res-desc" data-servicio="materiales + tu tiempo + traslado + otros gastos">(insumos + servicios) ÷ unidades</div>
   </div>
 
   <div class="nav-steps">

@@ -117,6 +117,7 @@ function descargarPDF() {
     const horas = parseFloat(document.getElementById('horas-trabajo').value) || 0;
     const valorHora = parseFloat(document.getElementById('valor-hora').value) || 0;
     fila('Horas por trabajo', `${horas}h × ${fmt(valorHora)}/h = ${fmt(c.totalTiempo)}`);
+    if (c.totalTraslado > 0) fila('Traslado (viaje y horas de viaje)', fmt(c.totalTraslado));
     y += 2;
   }
 
@@ -127,10 +128,12 @@ function descargarPDF() {
   if (serviciosConDatos.length) {
     seccion(c.tipo === 'servicio' ? 'Otros gastos de cada trabajo' : 'Servicios y mano de obra');
     serviciosConDatos.forEach(srv => {
-      fila(
-        srv.nombre || '(sin nombre)',
-        `${srv.horas}h × ${fmt(srv.precio)}/h = ${fmt(srv.horas * srv.precio)}`
-      );
+      /* Cada gasto se muestra según cómo se cobra: por hora, monto fijo o comisión */
+      const cobro = AppCosting.tipoCobro(srv);
+      const detalle = cobro === 'trabajo' ? fmt(srv.precio)
+        : cobro === 'porcentaje' ? `${srv.precio}% del precio = ${fmt(c.precioVenta * srv.precio / 100)}`
+        : `${srv.horas}h × ${fmt(srv.precio)}/h = ${fmt(srv.horas * srv.precio)}`;
+      fila(srv.nombre || '(sin nombre)', detalle);
     });
     filaDestacada(c.tipo === 'servicio' ? 'Total otros gastos' : 'Total servicios', fmt(c.totalServicios)); y += 2;
   }

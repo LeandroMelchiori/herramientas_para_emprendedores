@@ -114,8 +114,10 @@ function limpiarTodo() {
     horasSemana:   0,
     pctCobrable:   65,
   });
-  ['nombre-producto', 'gastos-mensuales', 'precio-manual', 'meta-ingresos', 'horas-trabajo', 'valor-hora']
+  ['nombre-producto', 'gastos-mensuales', 'precio-manual', 'meta-ingresos', 'horas-trabajo', 'valor-hora',
+    'traslado-costo', 'traslado-horas']
     .forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('traslado-activo').checked = false;
   document.getElementById('unidades').value      = 1;
   document.getElementById('margen-slider').value = 50;
   { const mi = document.getElementById('margen-input'); if (mi) mi.value = 50; }
@@ -162,6 +164,9 @@ function vaciarServicios() {
   estado.servicios = Array.from({ length: FILAS_INICIALES }, filaServicioVacia);
   document.getElementById('horas-trabajo').value = '';
   document.getElementById('valor-hora').value = '';
+  document.getElementById('traslado-activo').checked = false;
+  document.getElementById('traslado-costo').value = '';
+  document.getElementById('traslado-horas').value = '';
   renderizarFilas();
   actualizar();
 }

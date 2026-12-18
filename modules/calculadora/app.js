@@ -157,6 +157,15 @@ function eliminarInsumo(i) {
   actualizar();
 }
 
+/* Cambia cómo se cobra un gasto. "hora" no se guarda para que la fila quede igual que antes */
+function cambiarCobro(i, cobro) {
+  if (!estado.servicios[i]) return;
+  if (cobro === 'trabajo' || cobro === 'porcentaje') estado.servicios[i].cobro = cobro;
+  else delete estado.servicios[i].cobro;
+  renderizarFilas();
+  actualizar();
+}
+
 function eliminarServicio(i) {
   estado.servicios.splice(i, 1);
   renderizarFilas();
@@ -175,17 +184,32 @@ function renderizarFilas() {
 
   const listaS = document.getElementById('lista-servicios');
   listaS.innerHTML = '';
+  const porTanda = estado.tipo === 'servicio' ? 'por trabajo' : 'por tanda';
   estado.servicios.forEach((srv, i) => {
+    const cobro = AppCosting.tipoCobro(srv);
+    const etiquetaPrecio = { hora: 'Precio por hora', trabajo: `Monto ${porTanda}`, porcentaje: 'Porcentaje del precio' }[cobro];
     const wrap = document.createElement('div');
     wrap.className = 'row-insumo-wrap';
+    /* Un gasto puede ser por hora (horas × precio), un monto fijo por trabajo o un % del precio (comisiones) */
     wrap.innerHTML = `
-      <div class="row-insumo">
-        <input type="text" aria-label="Nombre del servicio ${i + 1}" placeholder="${i === 0 ? 'Mano de obra' : 'Servicio'}" value="${escHtml(srv.nombre)}"
-          oninput="estado.servicios[${i}].nombre=this.value;autosave()">
-        <input type="number" aria-label="Horas del servicio ${i + 1}" min="0" step="any" value="${srv.horas}"
-          oninput="estado.servicios[${i}].horas=parseFloat(this.value)||0;actualizar()">
-        <input type="number" aria-label="Precio por hora del servicio ${i + 1}" min="0" step="any" value="${srv.precio}"
-          oninput="estado.servicios[${i}].precio=parseFloat(this.value)||0;actualizar()">
+      <div class="fila-servicio">
+        <div class="row-insumo">
+          <input type="text" aria-label="Nombre del servicio ${i + 1}" placeholder="${i === 0 ? 'Mano de obra' : 'Servicio'}" value="${escHtml(srv.nombre)}"
+            oninput="estado.servicios[${i}].nombre=this.value;autosave()">
+          <input type="number" aria-label="Horas del servicio ${i + 1}" min="0" step="any" value="${srv.horas}"
+            ${cobro === 'hora' ? '' : 'class="sin-horas" tabindex="-1" aria-hidden="true"'}
+            oninput="estado.servicios[${i}].horas=parseFloat(this.value)||0;actualizar()">
+          <input type="number" aria-label="${etiquetaPrecio} del servicio ${i + 1}" min="0" ${cobro === 'porcentaje' ? 'max="90"' : ''} step="any" value="${srv.precio}"
+            placeholder="${cobro === 'porcentaje' ? '%' : '$'}"
+            oninput="estado.servicios[${i}].precio=parseFloat(this.value)||0;actualizar()">
+        </div>
+        <label class="cobro-linea">Se cobra
+          <select aria-label="Cómo se cobra el servicio ${i + 1}" onchange="cambiarCobro(${i}, this.value)">
+            <option value="hora" ${cobro === 'hora' ? 'selected' : ''}>por hora</option>
+            <option value="trabajo" ${cobro === 'trabajo' ? 'selected' : ''}>${porTanda}</option>
+            <option value="porcentaje" ${cobro === 'porcentaje' ? 'selected' : ''}>% del precio (comisión)</option>
+          </select>
+        </label>
       </div>
       <button class="btn-delete" onclick="eliminarServicio(${i})" aria-label="Eliminar servicio ${i + 1}">✕</button>`;
     listaS.appendChild(wrap);
@@ -241,6 +265,7 @@ function calcular() {
 function setTipo(tipo) {
   estado.tipo = tipo === 'servicio' ? 'servicio' : 'producto';
   aplicarTextosTipo();
+  renderizarFilas();
   actualizar();
 }
 
@@ -370,6 +395,7 @@ function datosParaCalculo() {
   return {
     tipo:            estado.tipo,
     tiempo:          { horas: valor('horas-trabajo'), valorHora: valor('valor-hora') },
+    traslado:        leerTraslado(),
     horasSemana:     estado.horasSemana,
     pctCobrable:     estado.pctCobrable,
     unidades:        valor('unidades'),
@@ -391,6 +417,8 @@ function actualizar() {
   document.getElementById('total-insumos').textContent             = fmt(c.totalInsumos);
   document.getElementById('total-servicios').textContent           = fmt(c.totalServicios);
   document.getElementById('total-tiempo').textContent              = fmt(c.totalTiempo);
+  document.getElementById('total-traslado').textContent            = fmt(c.totalTraslado);
+  document.getElementById('traslado-campos').hidden = !document.getElementById('traslado-activo').checked;
   document.getElementById('costo-unitario-display').textContent    = fmt(c.costoUnitario);
   document.getElementById('ganancia-unitaria-display').textContent = fmt(c.gananciaNeta);
   document.getElementById('margen-pct').textContent                = `${Math.round(c.margenReal)}%`;
@@ -616,6 +644,16 @@ function leerEstadoCompleto() {
       horas:     parseFloat(document.getElementById('horas-trabajo').value) || 0,
       valorHora: parseFloat(document.getElementById('valor-hora').value) || 0,
     },
+    traslado:        leerTraslado(),
+  };
+}
+
+/* Traslado a domicilio: se guarda aunque esté apagado para no perder lo cargado */
+function leerTraslado() {
+  return {
+    activo: document.getElementById('traslado-activo').checked,
+    costo:  parseFloat(document.getElementById('traslado-costo').value) || 0,
+    horas:  parseFloat(document.getElementById('traslado-horas').value) || 0,
   };
 }
 
@@ -649,6 +687,10 @@ function aplicarEstado(datos) {
   const tiempo = datos.tiempo || {};
   document.getElementById('horas-trabajo').value = tiempo.horas || '';
   document.getElementById('valor-hora').value    = tiempo.valorHora || '';
+  const traslado = datos.traslado || {};
+  document.getElementById('traslado-activo').checked = !!traslado.activo;
+  document.getElementById('traslado-costo').value    = traslado.costo || '';
+  document.getElementById('traslado-horas').value    = traslado.horas || '';
   aplicarTextosTipo();
   /* Sincronizar el toggle visual con el estado cargado */
   sincronizarUIToggle();
