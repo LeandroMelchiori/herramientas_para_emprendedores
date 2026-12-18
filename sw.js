@@ -9,7 +9,7 @@
    ============================================================ */
 
 // Subí este número en cada deploy para invalidar las caches viejas.
-const VERSION   = 'v2.8.1';
+const VERSION   = 'v2.8.2';
 const APP_CACHE = `app-${VERSION}`;       // Núcleo: HTML + iconos + assets propios
 const RUNTIME   = `runtime-${VERSION}`;   // Externos: Google Fonts, CDNs, etc.
 
@@ -45,6 +45,9 @@ const PRECACHE = [
   '/modules/herramientasdigitales/',
   '/modules/herramientasdigitales/styles.css',
   '/modules/herramientasdigitales/app.js',
+  '/modules/insumos/',
+  '/modules/insumos/styles.css',
+  '/modules/insumos/app.js',
   '/modules/registrodeventas/',
   '/modules/registrodeventas/styles.css',
   '/modules/registrodeventas/app.js',

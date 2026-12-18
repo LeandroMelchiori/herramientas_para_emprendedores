@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   /* Advertir al usuario si intenta recargar/cerrar con datos sin guardar como proyecto */
   /* Al pasar a Ventas con el selector no avisamos: el borrador queda guardado y vuelve al regresar */
-  document.querySelectorAll('.suite-switch a').forEach((link) => {
+  document.querySelectorAll('.suite-switch a, [data-cambia-herramienta]').forEach((link) => {
     link.addEventListener('click', () => { flushAutosave(); cambiandoDeHerramienta = true; });
   });
   window.addEventListener('beforeunload', (e) => {

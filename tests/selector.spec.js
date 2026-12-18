@@ -12,7 +12,12 @@ test.describe('Selector entre costos y ventas', () => {
     const enVentas = page.getByRole('navigation', { name: 'Cambiar de herramienta' });
     await expect(enVentas.getByRole('link', { name: 'Ventas' })).toHaveAttribute('aria-current', 'page');
 
-    await enVentas.getByRole('link', { name: 'Costos' }).click();
+    await enVentas.getByRole('link', { name: 'Insumos' }).click();
+    await expect(page).toHaveURL(/\/modules\/insumos\/$/);
+    const enInsumos = page.getByRole('navigation', { name: 'Cambiar de herramienta' });
+    await expect(enInsumos.getByRole('link', { name: 'Insumos' })).toHaveAttribute('aria-current', 'page');
+
+    await enInsumos.getByRole('link', { name: 'Costos' }).click();
     await expect(page).toHaveURL(/\/modules\/calculadora\/$/);
   });
 });

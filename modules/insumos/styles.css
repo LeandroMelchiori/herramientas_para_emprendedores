@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap');
+
+/* Misma paleta que la calculadora, para que las tres herramientas se sientan una sola */
+:root {
+  --naranja: #C05C1A;
+  --naranja-palido: #FDF0E8;
+  --gris: #F9F6F3;
+  --gris-texto: #666;
+  --negro: #1a1a1a;
+  --blanco: #fff;
+  --borde: #EDDED4;
+  --sombra: 0 2px 12px rgba(192,92,26,0.09);
+  --error: #c0392b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--gris); color: var(--negro); min-height: 100vh; }
+
+header { background: var(--naranja); color: #fff; padding: 20px 24px 16px; text-align: center; }
+header h1 { font-family: 'DM Serif Display', serif; font-size: 1.6rem; font-weight: 400; }
+
+.insumos-main { max-width: 720px; margin: 0 auto; padding: 16px 16px 80px; display: flex; flex-direction: column; gap: 14px; }
+.insumos-intro { font-size: 0.88rem; line-height: 1.5; color: var(--gris-texto); }
+.card { background: var(--blanco); border-radius: 14px; padding: 16px; box-shadow: var(--sombra); }
+.card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+
+.insumo-campos { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--gris-texto); }
+.campo input, .campo select, .lista-encabezado input {
+  padding: 10px 12px; border: 1.5px solid var(--borde); border-radius: 10px; font: inherit; font-weight: 400;
+  color: var(--negro); background: var(--blanco); min-height: 44px;
+}
+.campo input:focus, .campo select:focus, .lista-encabezado input:focus { outline: 2px solid var(--naranja); outline-offset: 1px; }
+.insumo-error { color: var(--error); font-size: 0.82rem; margin-top: 8px; }
+.insumo-acciones { display: flex; gap: 8px; margin-top: 12px; }
+.btn-principal, .btn-secundario, .insumo-item button {
+  min-height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.btn-principal { background: var(--naranja); color: #fff; border: none; }
+.btn-secundario, .insumo-item button { background: var(--blanco); color: var(--naranja); border: 1.5px solid var(--borde); }
+.insumo-item button.peligro { color: var(--error); }
+
+.lista-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.lista-encabezado h2 { margin: 0; }
+.lista-encabezado input { max-width: 200px; }
+.lista-insumos-precios { display: flex; flex-direction: column; }
+.insumo-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--borde); }
+.insumo-item:first-child { border-top: none; }
+.insumo-item strong { display: block; font-weight: 600; }
+.insumo-item small { color: var(--gris-texto); font-size: 0.8rem; }
+.insumo-precio { font-weight: 600; white-space: nowrap; }
+.insumo-botones { display: flex; gap: 6px; flex-shrink: 0; }
+.insumo-vacio { color: var(--gris-texto); font-size: 0.88rem; padding: 8px 0; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(60px);
+  background: #1a1a1a; color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 0.85rem;
+  z-index: 999; opacity: 0; transition: all 0.3s; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 560px) {
+  .insumo-campos { grid-template-columns: 1fr 1fr; }
+  .campo-nombre { grid-column: 1 / -1; }
+  .insumo-item { flex-wrap: wrap; }
+}

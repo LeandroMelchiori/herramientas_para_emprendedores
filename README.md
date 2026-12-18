@@ -31,6 +31,7 @@ Muchos emprendimientos gestionan costos, precios, ventas y comunicación utiliza
 - Cada módulo puede utilizarse de manera independiente.
 
 - **Calculadora de costos:** insumos, servicios, margen, punto de equilibrio, proyectos, autoguardado y PDF.
+- **Insumos y precios:** lista de lo que se compra con nombre y precio, que la calculadora usa al elegir cada insumo.
 - **Guia de prompts IA:** biblioteca, busqueda, filtros, favoritos y prompts propios.
 - **Combinador de colores:** armonias, contraste WCAG, simulacion de daltonismo, extraccion desde fotos y exportacion.
 - **Herramientas digitales:** catalogo gratuito con busqueda, favoritos y recomendaciones.
@@ -69,6 +70,12 @@ Permite construir el costo de un producto o de un servicio y estimar un precio d
 - Estado compartible mediante URL.
 - Resumen descargable en PDF.
 - Soporte para ARS, UYU, CLP, MXN y USD.
+
+### 📦 Insumos y precios
+
+Lista aparte, en `/modules/insumos/`, de lo que se compra para trabajar. Cada insumo tiene solo **nombre** y **precio**, y opcionalmente a qué corresponde el precio (unidad, kg, litro, metro…). En la calculadora se elige el insumo y se pone cuánto se usó, con decimales (2, 0,5): el total de la fila sale solo. Si cambia un precio, se cambia acá una vez y se actualizan los cálculos que lo usan; las ventas ya registradas no cambian. No lleva stock. Usa la misma lista que **Administrar materiales** y no borra datos que los insumos ya tenían (marca, presentación, historial de precios). Un insumo que usa un cálculo no se puede borrar ni cambiar de unidad.
+
+Las tres herramientas de gestión (Costos, Ventas e Insumos) tienen arriba un selector para pasar de una a otra.
 
 ### 🛒 Registro de ventas
 
@@ -225,6 +232,7 @@ El proyecto no utiliza framework frontend ni proceso de build para la aplicació
 ├── assets/
 ├── modules/
 │   ├── calculadora/             ← incluye materials.js para gestionar el catalogo
+│   ├── insumos/                 ← lista de insumos con nombre y precio
 │   ├── registrodeventas/
 │   ├── guiadeprompts/
 │   ├── combinadordecolores/

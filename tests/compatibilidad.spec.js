@@ -110,9 +110,10 @@ test.describe('Compatibilidad con los datos de la versión anterior', () => {
     expect(costo).toBe('$ 1.500,00');
   });
 
-  test('abrir las dos herramientas no modifica proyectos, materiales ni ventas', async ({ page }) => {
+  test('abrir las tres herramientas no modifica proyectos, materiales ni ventas', async ({ page }) => {
     await cargarDatos(page, '/modules/calculadora/');
     await page.goto('/modules/registrodeventas/');
+    await page.goto('/modules/insumos/');
     await page.goto('/modules/calculadora/');
     for (const clave of ['calculadora_proyectos', 'calculadora_materiales', 'ventas_historial']) {
       expect(await guardado(page, clave)).toBe(JSON.stringify(fixture.localStorage[clave]));
@@ -152,7 +153,7 @@ test.describe('Compatibilidad con los datos de la versión anterior', () => {
   });
 
   test('las rutas de siempre siguen funcionando y el service worker cachea la versión nueva', async ({ page, request }) => {
-    for (const ruta of ['/modules/calculadora/', '/modules/registrodeventas/', '/shared/costing.js']) {
+    for (const ruta of ['/modules/calculadora/', '/modules/registrodeventas/', '/modules/insumos/', '/shared/costing.js']) {
       expect((await request.get(ruta)).ok()).toBeTruthy();
     }
     const sw = await (await request.get('/sw.js')).text();

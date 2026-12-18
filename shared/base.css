@@ -120,3 +120,6 @@ textarea { touch-action: manipulation; }
   box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
 }
 .suite-switch a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 380px) {
+  .suite-switch a { padding: 0 12px; font-size: .84rem; }
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insumos y precios</title>
+
+<!-- ══ PWA: instalable + funciona offline ══ -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#D5306E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Herramientas">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="/pwa.js" defer></script>
+<script src="/analytics.js" defer></script>
+<script src="/shared/materials.js" defer></script>
+<script src="/shared/storage.js" defer></script>
+<script src="/shared/format.js" defer></script>
+<script src="/backup.js" defer></script>
+<script src="/modules/insumos/app.js" defer></script>
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/modules/insumos/styles.css">
+</head>
+<body>
+<a href="/" id="back-home-btn">← Todas las herramientas</a>
+
+<header>
+  <h1>Insumos y precios</h1>
+  <!-- Selector para pasar entre las herramientas de gestión sin volver al inicio -->
+  <nav class="suite-switch" aria-label="Cambiar de herramienta">
+    <a href="/modules/calculadora/">Costos</a>
+    <a href="/modules/registrodeventas/">Ventas</a>
+    <a href="/modules/insumos/" aria-current="page">Insumos</a>
+  </nav>
+</header>
+
+<main class="insumos-main">
+  <p class="insumos-intro">Anotá lo que comprás y cuánto te sale. En la calculadora elegís el insumo y ponés cuánto usaste (por ejemplo 2 o 0,5): el precio se calcula solo. Si un precio cambia, lo cambiás acá una vez y se actualizan los cálculos que lo usan. Las ventas ya registradas no cambian.</p>
+
+  <form class="card insumo-form" id="form-insumo" novalidate>
+    <h2 id="insumo-form-titulo">Agregar insumo</h2>
+    <div class="insumo-campos">
+      <label class="campo campo-nombre">Nombre
+        <input type="text" id="insumo-nombre" maxlength="120" placeholder="Ej: Harina Pureza" autocomplete="off" required>
+      </label>
+      <label class="campo campo-precio">Precio ($)
+        <input type="number" id="insumo-precio" min="0" step="any" inputmode="decimal" placeholder="Ej: 1200" required>
+      </label>
+      <!-- Unidad opcional: solo aclara a qué corresponde el precio. Sacarla es borrar este label y su lectura en app.js. -->
+      <label class="campo campo-unidad">Precio por (opcional)
+        <select id="insumo-unidad">
+          <option value="u">unidad</option>
+          <option value="kg">kg</option>
+          <option value="g">g</option>
+          <option value="l">litro</option>
+          <option value="ml">ml</option>
+          <option value="m">metro</option>
+          <option value="cm">cm</option>
+        </select>
+      </label>
+    </div>
+    <p class="insumo-error" id="insumo-error" role="alert" hidden></p>
+    <div class="insumo-acciones">
+      <button type="submit" class="btn-principal" id="btn-guardar-insumo">Guardar</button>
+      <button type="button" class="btn-secundario" id="btn-cancelar-insumo" hidden>Cancelar</button>
+    </div>
+  </form>
+
+  <section class="card">
+    <div class="lista-encabezado">
+      <h2>Tus insumos</h2>
+      <input type="search" id="buscar-insumo" placeholder="Buscar" aria-label="Buscar insumo">
+    </div>
+    <div id="lista-insumos-precios" class="lista-insumos-precios"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -960,3 +960,6 @@
 .plantilla-rubro { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
 .plantilla-rubro label { font-size: 0.82rem; font-weight: 600; color: var(--gris-texto); }
 .plantilla-rubro select { padding: 10px 12px; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--blanco); font: inherit; }
+
+/* Enlace a la página de insumos, debajo del botón del catálogo */
+.link-insumos { display: inline-block; margin-top: 8px; font-size: 0.82rem; font-weight: 600; color: var(--naranja); }
